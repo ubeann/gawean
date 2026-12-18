@@ -1,11 +1,13 @@
 ---
 name: deal-check
-description: Rank what is worth buying on a sale page, in a promo, or across stores for one wanted item, as photo cards in chat grouped by price range, each pick backed by an evidence card (model year, stars and review count, an independent review, price trend, popularity) and filed in a price log for the next sale. Use when the user shares a sale or promo link and asks what is worth it, asks whether a discount or promo is real, wants an item found or compared across stores, or plans a bundle promo such as buy 2 get 1. A chart of the price history is dataviz; one price fact filed as a study note is learn.
+description: Rank what is worth buying in Indonesia on a sale page, in a promo, or across stores for one wanted item, as photo cards in chat grouped by price range, each pick backed by an evidence card (model year, stars and review count, an independent review, price trend, popularity) and filed in a price log for the next sale. Use when the user shares a sale or promo link and asks what is worth it, asks whether a discount or promo is real, wants an item found or compared across stores, or plans a bundle promo such as buy 2 get 1. A chart of the price history is dataviz; one price fact filed as a study note is learn.
 ---
 
 # Deal check
 
 A deal is worth buying when four things hold: the buyer can use it, the price is the real low, the product is good, and the terms are acceptable. A discount percent proves none of them. Every run leaves three things: **photo cards** in chat, a reply with the picks, and the run's prices in the **price log**. `<skill-dir>` below is the folder holding this file.
+
+The collect step needs the Yab browser (the `yab-browser` MCP), since store pages block plain `curl`. Steps 7 and 9 use T3 Code's `html_preview`, `html_render` and `schedule_task` tools, and `cards.py` shrinks photos with macOS `sips`; without `sips` it embeds each photo at full size, which can push a file over the render limit. Prices, stores and evidence are for Indonesia, in Rupiah.
 
 ## Steps
 

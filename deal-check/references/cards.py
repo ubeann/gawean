@@ -107,7 +107,7 @@ e = html.escape
 
 
 def rp(n):
-    return "Rp " + f"{n:,}".replace(",", ".")
+    return "Rp " + f"{int(n):,}".replace(",", ".")
 
 
 def short(n):
@@ -191,7 +191,7 @@ def main():
         errors += [f"{name}: missing {k}" for k in REQUIRED if x.get(k) in (None, "")]
         if x.get("verdict") not in (*VERDICT, "skip"):
             errors.append(f'{name}: verdict {x.get("verdict")!r} is not buy, consider, wait or skip')
-        for key, label in EVIDENCE:
+        for key, _ in EVIDENCE:
             if isinstance(x.get("evidence"), dict) and not (x["evidence"].get(key) or "").strip():
                 errors.append(f'{name}: evidence.{key} is empty; write the value or "not found"')
         if x.get("image") and not Path(x["image"]).is_file():
