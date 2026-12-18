@@ -35,7 +35,8 @@ for skill in skills:
     project = front.get("project")
     if project and project not in projects:
         errors.append(f"{folder.name}: project {project!r} is not listed in projects.txt")
-    for ref in set(re.findall(r"references/[\w./-]+", text)):
+    # "../<skill>/references/x" is a file of the skill beside this one.
+    for ref in set(re.findall(r"(?:\.\./[\w-]+/)?references/[\w./-]+", text)):
         if not (folder / ref).exists():
             errors.append(f"{folder.name}: {ref} does not exist")
     for ref in (folder / "references").glob("[!._]*") if (folder / "references").is_dir() else []:

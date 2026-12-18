@@ -41,6 +41,14 @@ python3 <skill-dir>/references/critique_sheet.py inplace <art files> --width 260
 
 Every other view comes from the script too: `zoom` enlarges named places of one image on one sheet, `colour` gives a place's colour, its distance from the pack's palette and the contrast between two places, and `inplace --ground` shows a cut-out on the product's own grounds. In one product's work the critics wrote 96 scripts of their own for these views, and half the files they opened were ones they had made.
 
+A file's size and mode, one crop saved to a file, and a numbered sheet of several files come from `references/look.py`, never from Pillow code written for the occasion:
+
+```sh
+python3 <skill-dir>/references/look.py info <files>
+python3 <skill-dir>/references/look.py crop <file> --box <left,top,right,bottom> [--scale 2] --out <scratch>/crop.png
+python3 <skill-dir>/references/look.py sheet <files> --out <scratch>/sheet.png [--ground "#1b1420"]
+```
+
 For a mascot's hero candidate or anatomy pick, write the three cold reads of `references/rubric.md` axis 7 now, while the character brief is still unopened.
 
 Done when every crop, value read and placement sheet has been opened, and each hero candidate has its cold reads written.

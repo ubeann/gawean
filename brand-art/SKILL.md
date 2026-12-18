@@ -9,6 +9,14 @@ An image model given a prompt returns the **average**; given someone else's art,
 
 The work lives in the product repo under `art/<name>/`, one folder per asset family. `<skill-dir>` below is the folder holding this file. The scripts need Pillow and numpy (`python3 -m pip install pillow numpy`).
 
+A file's size and mode, one crop saved to a file, and a numbered contact sheet come from the `art-critique` skill's `look.py`, never from Pillow code written for the occasion:
+
+```sh
+python3 <skill-dir>/../art-critique/references/look.py info <files>
+python3 <skill-dir>/../art-critique/references/look.py crop <file> --box <left,top,right,bottom> [--scale 2] --out <scratch>/crop.png
+python3 <skill-dir>/../art-critique/references/look.py sheet <files> --out <scratch>/sheet.png [--ground "#1b1420"]
+```
+
 ## Steps
 
 ### 1. Read the direction

@@ -50,7 +50,7 @@ Describe the movement before the costume: the line of action and its energy, the
 A **sketch round** asks the owner for a direction before anything is finished: the thumbnail round here, and the form and anatomy rounds of `character-design`. Each runs the same way:
 
 - **Draft model only**: the cheapest model and quality in `references/vendors.md`, quoted before the round. Final-model credits go only to a direction the owner picked.
-- **One numbered gallery, labelled unreviewed**, so the owner answers with a number. It skips `art-critique`; the critique starts at the hero.
+- **One numbered gallery, labelled unreviewed**, so the owner answers with a number. `look.py sheet` (`SKILL.md`, top) builds it, each sketch numbered and named. It skips `art-critique`; the critique starts at the hero.
 - **The gallery ends the turn.** The reply is the gallery, one line per sketch and your recommendation; the next call waits for the owner's number.
 
 In a mascot pilot on 2026-11-24 the agent picked its own thumbnail and spent 57 credits finishing it before the owner saw any direction; 133 credits of finished work were archived when the owner then asked for a different character.
