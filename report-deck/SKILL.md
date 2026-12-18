@@ -62,7 +62,12 @@ Wire these into the render and the test suite so they run every time:
 - **Overflow.** Before printing, evaluate `references/overflow.js` in the page. It returns one entry per element whose box leaves its page or whose content is clipped, with 1px of slack. Fail the render on a non-empty result and print the list. `.page { overflow: hidden }` stays in the stylesheet as the last resort, never as the check.
 - **Page count.** Rendered sections equal the expected count, in the PDF HTML and in the deck.
 - **Sentinels.** One distinctive string per page, from the test fixture, is present in the HTML.
-- **Banned strings.** `NaN`, `Inf`, and the printf failure marker `%!` are absent.
+- **Banned strings.** Remove what `strip` matches, the `<script>` and `<style>` blocks, and fail on any match of `banned` in what is left: an unrendered value, or `%!`, Go's printf failure marker. It matches whole tokens, so `Inflasi` and `isNaN` pass and `-Inf` fails. report-web runs the same gate.
+
+  ```
+  strip:  <script\b[\s\S]*?</script>|<style\b[\s\S]*?</style>
+  banned: \b(?:NaN|Inf|Infinity|undefined)\b|\[object Object\]|%!
+  ```
 - **One file.** The deck has no `<script src`, no stylesheet `<link`, no `src="http`, no `url(http`, no `type="module"`, and no `fetch(`.
 - **Formatters.** A table test for every number, percent, and currency formatter, including negatives, zero, and values that round to zero or to one hundred.
 

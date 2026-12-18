@@ -2,13 +2,13 @@
 // section.part as a classic script: the file opens from file://, where modules
 // and fetch are blocked.
 //
-// Rail: the nav.rail link whose section is most in view gets .current.
+// Rail: the nav.rail link whose head or section is most in view gets .current.
 // Tips: a [data-tip] element shows its value in .tip on hover and on focus;
 // give value marks tabindex="0" so the keyboard reaches them.
 (() => {
   const links = new Map();
   document.querySelectorAll('nav.rail a[href^="#"]').forEach(a => links.set(a.getAttribute('href').slice(1), a));
-  const parts = Array.from(document.querySelectorAll('section.part[id]'));
+  const parts = Array.from(document.querySelectorAll('header.head[id], section.part[id]'));
   if ('IntersectionObserver' in window && parts.length) {
     const seen = new Map();
     const io = new IntersectionObserver(entries => {

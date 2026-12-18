@@ -93,10 +93,10 @@ func TestRender(t *testing.T) {
 			t.Errorf("report lacks %q", want)
 		}
 	}
-	for _, bad := range []string{"NaN", "Inf", "%!"} {
-		if strings.Contains(html, bad) {
-			t.Errorf("report contains %q", bad)
-		}
+	strip := regexp.MustCompile(`<script\b[\s\S]*?</script>|<style\b[\s\S]*?</style>`)
+	banned := regexp.MustCompile(`\b(?:NaN|Inf|Infinity|undefined)\b|\[object Object\]|%!`)
+	if bad := banned.FindAllString(strip.ReplaceAllString(html, ""), -1); bad != nil {
+		t.Errorf("report contains %q", bad)
 	}
 }
 ```

@@ -55,7 +55,12 @@ Wire these into the check command and the test suite so they run every time:
 - **Overflow at every width.** At each of the three widths, evaluate `references/overflow-web.js` in the page. It returns one entry per element wider than the viewport or whose content is clipped, with 1px of slack, plus one for the document itself when it scrolls sideways. Fail the check on a non-empty result and print the list.
 - **Links.** Every `href="#..."` resolves to an id in the file.
 - **Sentinels.** One distinctive string per section, from the test fixture, is present in the HTML.
-- **Banned strings.** `NaN`, `Inf`, `undefined`, and `[object Object]` are absent from the content, which is the HTML with its `<script>` and `<style>` blocks removed.
+- **Banned strings.** Remove what `strip` matches, the `<script>` and `<style>` blocks, and fail on any match of `banned` in what is left: an unrendered value, or `%!`, Go's printf failure marker. It matches whole tokens, so `Inflasi` and `isNaN` pass and `-Inf` fails. report-deck runs the same gate.
+
+  ```
+  strip:  <script\b[\s\S]*?</script>|<style\b[\s\S]*?</style>
+  banned: \b(?:NaN|Inf|Infinity|undefined)\b|\[object Object\]|%!
+  ```
 - **One file.** No `<script src`, no stylesheet `<link`, no `src="http`, no `url(http`, no `type="module"`, and no `fetch(`.
 - **Formatters.** A table test for every number, percent, and currency formatter, including negatives, zero, and values that round to zero or to one hundred.
 

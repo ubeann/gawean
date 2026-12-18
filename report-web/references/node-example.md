@@ -95,14 +95,14 @@ test('formatters', () => {
 
 test('render', () => {
   const html = render(fixture());
-  const content = html.replace(/<script>[\s\S]*?<\/script>/g, ''); // banned strings are about what the reader sees
+  const content = html.replace(new RegExp(String.raw`<script\b[\s\S]*?</script>|<style\b[\s\S]*?</style>`, 'g'), ''); // banned strings are about what the reader sees
   const ids = [...html.matchAll(/<section class="part" id="([^"]+)"/g)].map(m => m[1]);
   assert.equal(ids.length, 9);
   assert.equal(new Set(ids).size, ids.length);
   const targets = new Set([...ids, 'awal']); // the head's id
   for (const [, href] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(targets.has(href), `link to #${href}`);
   for (const want of ['14 Oktober 2026', 'Rp 3,0 T', 'Rencana &lt;Rp 0&gt;']) assert.ok(html.includes(want), want);
-  for (const bad of ['NaN', 'Inf', 'undefined', '[object Object]']) assert.ok(!content.includes(bad), `contains ${bad}`);
+  assert.deepEqual(content.match(new RegExp(String.raw`\b(?:NaN|Inf|Infinity|undefined)\b|\[object Object\]|%!`, 'g')), null);
   for (const bad of ['<script src', '<link rel="stylesheet"', 'src="http', 'url(http', 'type="module"', 'fetch(']) assert.ok(!html.includes(bad), `not one file: ${bad}`);
   const tips = html.match(/data-tip="/g)?.length ?? 0;
   assert.equal(html.match(/data-tip="[^"]*" tabindex="0"/g)?.length ?? 0, tips, 'a tip without tabindex');
