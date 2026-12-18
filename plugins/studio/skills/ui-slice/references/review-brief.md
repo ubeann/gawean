@@ -17,7 +17,7 @@ Run the checks: [the check command]
 
 Try to break it. For each state of the page, in each language, at the smallest and the widest window:
 - a read that fails, a read that is slow, an empty answer, a second answer that arrives after the first;
-- the longest value each field can hold;
+- the longest value each field can hold, a missing one, and a count of zero and of one;
 - every action twice in a row, and an action taken while another is still running;
 - the keyboard alone: the order of focus, where focus lands after each action, Escape;
 - leaving the page during an action and coming back.
