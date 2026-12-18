@@ -26,7 +26,7 @@ for (const t of beatTimes) {            // ms, from the beat sheet
 Then turn the recording into frames with `video-context`:
 
 ```sh
-INTERVAL=0.1 sh ~/.claude/skills/video-context/references/extract.sh <recording> <tmp-dir>
+INTERVAL=0.1 sh <skill-dir>/../video-context/references/extract.sh <recording> <tmp-dir>
 ```
 
 Capture each sequence twice: once normally and once with reduced motion (`page.emulateMedia({ reducedMotion: "reduce" })`, or the device setting). When the setting cannot be switched from a test (the macOS one is the system's), add a test override to the token type's reduced flag, or check the code path: the inventory's `unguarded-literal` list, then the owner turns the setting on by hand. Capture at the smallest and largest review viewport the project lists.

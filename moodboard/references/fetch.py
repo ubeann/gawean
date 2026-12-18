@@ -28,7 +28,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LIB = Path(os.environ.get("MOODBOARD_DIR", Path.home() / "moodboard")).expanduser()
-VIDEO_CONTEXT = Path.home() / ".claude/skills/video-context/references/extract.sh"
+VIDEO_CONTEXT = HERE.parent.parent / "video-context/references/extract.sh"  # the skill beside this one
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
 
 

@@ -103,7 +103,7 @@ Gates, in order, each approved before the next: style frames as stills, the beat
 Take the grammar of the reference, never its content, logos or characters ([video at 11:32](https://www.youtube.com/watch?v=747ZnEtsRbg&t=692s)). Extract frames finely enough to time it:
 
 ```sh
-INTERVAL=0.5 sh ~/.claude/skills/video-context/references/extract.sh <url-or-file> <tmp-dir>
+INTERVAL=0.5 sh <skill-dir>/../video-context/references/extract.sh <url-or-file> <tmp-dir>
 ```
 
 For a stretch under five seconds, trim it and extract at `INTERVAL=0.1`. From the frames, write:

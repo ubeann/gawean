@@ -20,7 +20,7 @@ A list from another country's store (Watsons Thailand, a US grocer) is `unmatche
 
 ## Stores
 
-Tokopedia, Shopee and other Indonesian stores: read the store's section of `~/.claude/skills/deal-check/references/stores.md` first. What this skill learned on top:
+Tokopedia, Shopee and other Indonesian stores: read the store's section of `references/stores.md` in the deal-check skill first (loading that skill prints its folder). What this skill learned on top:
 
 - **Tokopedia.** A fetch helper gets nothing. The browser works with the full product URL, the one ending in a long number; the short URL failed with "the requested page changed". Page text gives price, the "was" price, rating, rating count, sold count and the description. Waiting for the word "Deskripsi" timed out although the text was already readable.
 - **Shopee.** Showed a captcha to the browser.

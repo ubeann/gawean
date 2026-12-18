@@ -46,7 +46,7 @@ Use an existing tag when it fits, so the trend count works; add a new one only f
 A video's default frames (one every 3 s) show what is in it, not how it moves. For a card whose job is `motion`, extract the clip again finely enough to time it, from the clip `fetch.py` saved:
 
 ```sh
-INTERVAL=0.5 sh ~/.claude/skills/video-context/references/extract.sh <ref-folder>/video/clip.mp4 <ref-folder>/motion
+INTERVAL=0.5 sh <skill-dir>/../video-context/references/extract.sh <ref-folder>/video/clip.mp4 <ref-folder>/motion
 ```
 
 A stretch under five seconds gets its own trimmed run at `INTERVAL=0.1`. From the frames, fill `motion` with the grammar, never the content:

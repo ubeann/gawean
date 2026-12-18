@@ -5,14 +5,14 @@ description: Turn a video URL or video file into context an agent can read, as o
 
 # Video context
 
-A model reads text and images, so a video becomes three **channels**: the post around it, what was said (captions, else a transcript), and what was shown (frames). The script probes the file and routes by what it finds. A silent screen recording, or an animation with sound effects, yields no transcript, and the frames carry everything. Read the channels the bundle says are present, then write a summary the next reader can use without opening the video.
+A model reads text and images, so a video becomes three **channels**: the post around it, what was said (captions, else a transcript), and what was shown (frames). The script probes the file and routes by what it finds. A silent screen recording, or an animation with sound effects, yields no transcript, and the frames carry everything. Read the channels the bundle says are present, then write a summary the next reader can use without opening the video. `<skill-dir>` below is the folder holding this file.
 
 ## Steps
 
 ### 1. Extract
 
 ```sh
-sh ~/.claude/skills/video-context/references/extract.sh <url-or-file>
+sh <skill-dir>/references/extract.sh <url-or-file>
 ```
 
 It prints the bundle path (default `/tmp/video-context/<slug>/`). Defaults: one frame every 3 s, at most 60 frames with the interval stretched to fit, download capped at 1080p. Knobs are documented at the top of the script: `INTERVAL`, `MAX_FRAMES`, `MAX_HEIGHT`, `FORCE_TRANSCRIBE`, `WHISPER_MODEL`, `SUB_LANGS`. Exit code 2 names a missing tool; install it from `references/setup.md` and rerun.

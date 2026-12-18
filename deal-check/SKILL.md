@@ -5,7 +5,7 @@ description: Rank what is worth buying on a sale page, in a promo, or across sto
 
 # Deal check
 
-A deal is worth buying when four things hold: the buyer can use it, the price is the real low, the product is good, and the terms are acceptable. A discount percent proves none of them. Every run leaves three things: **photo cards** in chat, a reply with the picks, and the run's prices in the **price log**.
+A deal is worth buying when four things hold: the buyer can use it, the price is the real low, the product is good, and the terms are acceptable. A discount percent proves none of them. Every run leaves three things: **photo cards** in chat, a reply with the picks, and the run's prices in the **price log**. `<skill-dir>` below is the folder holding this file.
 
 ## Steps
 
@@ -35,7 +35,7 @@ Done when every shortlisted item has confirmed stock in the buyer's size or spec
 
 ### 5. Evidence
 
-Fill the **evidence card** of each shortlisted item by `references/evidence.md`: year, stars, review, price trend, popularity. Run `python3 ~/.claude/skills/deal-check/references/prices.py history run.json` for the price trend. Each value comes from a page fetched this run and names its source; a field with no source reads "not found". Last, re-read each price on its product page: prices have moved inside two hours.
+Fill the **evidence card** of each shortlisted item by `references/evidence.md`: year, stars, review, price trend, popularity. Run `python3 <skill-dir>/references/prices.py history run.json` for the price trend. Each value comes from a page fetched this run and names its source; a field with no source reads "not found". Last, re-read each price on its product page: prices have moved inside two hours.
 
 Done when all five fields of every card hold a sourced value or "not found", and every price was read from its product page after the evidence was gathered.
 
@@ -50,7 +50,7 @@ Done when every shortlisted item has a verdict and a note, and no `buy` rests on
 Write `run.json` (the schema is the docstring of `references/cards.py`), then:
 
 ```sh
-python3 ~/.claude/skills/deal-check/references/cards.py run.json --ranges 600000,1000000,1500000,2000000 --out cards
+python3 <skill-dir>/references/cards.py run.json --ranges 600000,1000000,1500000,2000000 --out cards
 ```
 
 Pick the range boundaries that spread this run's items; the script writes one file per range and prints each file's path and title. For each file: `html_preview` with the path, compare every photo with its colour name and look for wrapped prices, then `html_render` with the path, the printed title, and the preview's `contentHeight` as `height`. Cards go in chat, never in an artifact.
@@ -60,7 +60,7 @@ Done when every file is rendered and no preview showed a wrong colour, a wrapped
 ### 8. Log
 
 ```sh
-python3 ~/.claude/skills/deal-check/references/prices.py add run.json
+python3 <skill-dir>/references/prices.py add run.json
 ```
 
 Copy the full listing rows from step 3 into the folder it prints. Pass `--dir` when the profile names a folder other than `~/deals`.

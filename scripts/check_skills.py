@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Validate every <name>/SKILL.md: frontmatter name matches the folder,
-description is present, every references/ path mentioned exists, and a
-`project:` key names a project listed in projects.txt. Also checks that the
-shared profile/*.json files parse."""
+description is present, every references/ path mentioned exists, no file names
+an install path such as ~/.claude/skills/, and a `project:` key names a project
+listed in projects.txt. Also checks that the shared profile/*.json files parse."""
 import json
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+TEXT = {".md", ".py", ".sh", ".mjs", ".js", ".yml", ".html", ".css", ".json"}
 errors = []
 projects = {
     line.split()[0]
@@ -40,6 +41,9 @@ for skill in skills:
     for ref in (folder / "references").glob("[!._]*") if (folder / "references").is_dir() else []:
         if f"references/{ref.name}" not in text:
             errors.append(f"{folder.name}: references/{ref.name} is never pointed at")
+    for path in sorted(folder.rglob("*")):
+        if path.suffix in TEXT and ".claude/skills/" in path.read_text():
+            errors.append(f"{path.relative_to(ROOT)}: names an install path; write <skill-dir> or resolve from the script's own folder")
 
 for config in sorted(ROOT.glob("profile/*.json")):
     try:
