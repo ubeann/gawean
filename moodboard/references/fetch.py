@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["pillow==13.0.0", "numpy==2.5.5"]
+# ///
 """Save a reference post or page into the moodboard library.
 
   fetch.py <url> [<url> ...]          one folder per reference under $MOODBOARD_DIR (default ~/moodboard)

@@ -7,7 +7,7 @@ description: Collect design references from X, Threads, Instagram, YouTube or an
 
 A reference copied whole hands over its author's identity. Copied as a **technique**, it lends one decision and leaves the rest to you. This skill turns each link into a card that names its technique, keeps every card in one library across projects, counts which techniques several authors use at the same time (a **trend**), and builds boards where each reference does exactly one job before `brand-art` or `design-direction` reads them.
 
-The library is `$MOODBOARD_DIR`, default `~/moodboard`: one folder per reference with its media and `card.json`, plus `boards/<project>/`. It holds other people's work, so it stays outside every repository; boards cite references by URL. `<skill-dir>` below is the folder holding this file. The scripts need curl, Pillow and numpy.
+The library is `$MOODBOARD_DIR`, default `~/moodboard`: one folder per reference with its media and `card.json`, plus `boards/<project>/`. It holds other people's work, so it stays outside every repository; boards cite references by URL. `<skill-dir>` below is the folder holding this file. The scripts need curl, and Pillow and numpy for palettes and boards: run a script with `uv run` in place of `python3` and uv installs the pinned versions.
 
 ## Steps
 

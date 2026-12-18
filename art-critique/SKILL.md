@@ -7,7 +7,7 @@ description: Judge illustrations, mascots, scenes, banners and cards cold, as a 
 
 The agent that generated an image is the worst judge of it: it knows what it asked for and sees that. In this repo's cast pilot, the generating agent reported "character and world finally match" on a world that matched on nothing, then listed four mismatches as soon as the owner called it AI slop. The owner also caught two defects and a title over the art that the agent had shipped. This skill reads art **cold**: the pixels, the art bible and the benchmark, never the prompts, the plan or the maker's own verdict.
 
-`<skill-dir>` below is the folder holding this file. The script needs Pillow.
+`<skill-dir>` below is the folder holding this file. The scripts need Pillow: run a script with `uv run` in place of `python3` and uv installs the pinned version.
 
 ## Steps
 

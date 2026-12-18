@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["pillow==13.0.0", "numpy==2.5.5"]
+# ///
 """Clean vendor downloads into files a product can ship.
 
   postprocess.py normalize raw/* --out out/              real extensions, SVG without background, metadata, fixed size
@@ -23,7 +27,7 @@ try:
     from PIL import Image, ImageFilter, ImageOps
     LANCZOS = getattr(Image, "Resampling", Image).LANCZOS
 except ImportError:
-    sys.exit("needs Pillow and numpy: python3 -m pip install pillow numpy")
+    sys.exit("needs Pillow and numpy: run this with `uv run`, or python3 -m pip install pillow numpy")
 
 MAGIC = [(b"\x89PNG", "png"), (b"\xff\xd8\xff", "jpg"), (b"GIF8", "gif")]
 ICON_SIZES = [16, 32, 48, 64, 128, 180, 192, 256, 512, 1024]

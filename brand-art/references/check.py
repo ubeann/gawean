@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["pillow==13.0.0", "numpy==2.5.5"]
+# ///
 """Check generated art against an identity pack.
 
   check.py --pack art/<name>/pack.json                 validate the pack itself
@@ -58,7 +62,7 @@ try:
     LANCZOS = getattr(Image, "Resampling", Image).LANCZOS
     BILINEAR = getattr(Image, "Resampling", Image).BILINEAR
 except ImportError:
-    sys.exit("needs Pillow and numpy: python3 -m pip install pillow numpy")
+    sys.exit("needs Pillow and numpy: run this with `uv run`, or python3 -m pip install pillow numpy")
 
 DEFAULT_CHECKS = {
     "palette_min": 0.80,    # coloured pixels within palette_de of a palette colour

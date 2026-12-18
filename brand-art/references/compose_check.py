@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["pillow==13.0.0", "numpy==2.5.5"]
+# ///
 """Check a composed layout (banner, card, scene) for figure-ground separation and for text that
 sits on the art.
 
@@ -43,7 +47,7 @@ try:
     from PIL import Image, ImageDraw, ImageFilter, ImageOps
     LANCZOS = getattr(Image, "Resampling", Image).LANCZOS
 except ImportError:
-    sys.exit("needs Pillow and numpy: python3 -m pip install pillow numpy")
+    sys.exit("needs Pillow and numpy: run this with `uv run`, or python3 -m pip install pillow numpy")
 
 CHECKS = {
     "diff_de": 8.0,       # layout vs plate distance that marks a figure pixel

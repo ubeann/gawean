@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pillow==13.0.0"]
+# ///
 """Lay sketches out as one numbered gallery, so the owner can answer with a number.
 
   gallery.py rounds/anatomy.png raw/sketch-*.webp
@@ -14,7 +18,7 @@ from pathlib import Path
 try:
     from PIL import Image, ImageDraw, ImageFont, ImageOps
 except ImportError:
-    sys.exit("needs Pillow: python3 -m pip install pillow")
+    sys.exit("needs Pillow: run this with `uv run`, or python3 -m pip install pillow")
 
 
 def font(size):

@@ -7,7 +7,7 @@ description: Make a product's mascots, illustration sets, scene and background a
 
 An image model given a prompt returns the **average**; given someone else's art, it returns that art. Identity comes from three things the model cannot supply: an **original seed** the owner made, an **art bible** that decides shape, line, rendering, light, palette and subjects, and an **identity pack** every later image is generated from and scored against. The approved image is the **hero**. Everything after it is a variation of the hero, one change at a time.
 
-The work lives in the product repo under `art/<name>/`, one folder per asset family. `<skill-dir>` below is the folder holding this file. The scripts need Pillow and numpy (`python3 -m pip install pillow numpy`).
+The work lives in the product repo under `art/<name>/`, one folder per asset family. `<skill-dir>` below is the folder holding this file. The scripts need Pillow and numpy: run a script with `uv run` in place of `python3` and uv installs the pinned versions, or `python3 -m pip install pillow numpy`.
 
 A file's size and mode, one crop saved to a file, and a numbered contact sheet come from the `art-critique` skill's `look.py`, never from Pillow code written for the occasion:
 

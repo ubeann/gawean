@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pillow==13.0.0"]
+# ///
 """Sheets a critic reads instead of a downscaled whole image, and the record it leaves.
 
   critique_sheet.py crops   <img> [<img> ...] --out DIR [--tile 768]
@@ -52,7 +56,7 @@ try:
     NEAREST = getattr(Image, "Resampling", Image).NEAREST
     BOX = getattr(Image, "Resampling", Image).BOX
 except ImportError:
-    sys.exit("needs Pillow: python3 -m pip install pillow")
+    sys.exit("needs Pillow: run this with `uv run`, or python3 -m pip install pillow")
 
 GROUNDS = {"light": (255, 255, 255), "dark": (13, 17, 23)}  # GitHub's page backgrounds
 

@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pillow==13.0.0"]
+# ///
 """A keyframe sheet the owner can mark: each beat's start and end frame, the reference's beside it.
 
   keyframe_sheet.py sheet beats.json --built <recording | frames dir> [--ref <clip | frames dir>] --out DIR/keyframes.png
@@ -32,7 +36,7 @@ try:
     LANCZOS = getattr(Image, "Resampling", Image).LANCZOS
     NEAREST = getattr(Image, "Resampling", Image).NEAREST
 except ImportError:
-    sys.exit("needs Pillow: python3 -m pip install pillow")
+    sys.exit("needs Pillow: run this with `uv run`, or python3 -m pip install pillow")
 
 PENS = {"red": (229, 36, 43), "blue": (0, 102, 255), "green": (0, 170, 68)}
 GROUND, INK, QUIET = (238, 238, 238), (24, 24, 24), (110, 110, 110)

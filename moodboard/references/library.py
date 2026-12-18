@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["pillow==13.0.0", "numpy==2.5.5"]
+# ///
 """Read the moodboard library: list it, find trends, build a project board.
 
   library.py list [--tag halftone] [--job palette] [--since 2026-10-01]

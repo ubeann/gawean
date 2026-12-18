@@ -9,7 +9,7 @@ An image model asked for a mascot returns **an animal with an accessory**: a pig
 
 In a mascot pilot on 2026-11-24, 234 of 364 credits were spent and a finished icon was archived before a brief existed. The owner asked for character-first work three times, then approved the first brief in one reply.
 
-The work lives in the product repo under `art/<name>/`: the brief in `character.md`, the category in `rivals/`, galleries in `rounds/`, the pick in `seed/`. `<skill-dir>` below is the folder holding this file. The gallery script needs Pillow.
+The work lives in the product repo under `art/<name>/`: the brief in `character.md`, the category in `rivals/`, galleries in `rounds/`, the pick in `seed/`. `<skill-dir>` below is the folder holding this file. The gallery script needs Pillow: run a script with `uv run` in place of `python3` and uv installs the pinned version.
 
 ## Steps
 
