@@ -12,8 +12,9 @@ machine's T3 Code aliases, then does these steps in every profile:
             uninstall plugins and remove marketplaces the repo dropped
   mcp       add the servers in profile/mcp.json at user scope (`${VAR}` reads the env)
   settings  merge profile/settings.json into <profile>/settings.json
-  skills    symlink global skills and those in profile/skill-sources.txt into
-            <profile>/skills, project skills into the checkout projects.txt names
+  skills    symlink the skills in plugins/*/skills/ and those in profile/skill-sources.txt
+            into <profile>/skills, and each skill in project-skills/ into the checkout
+            projects.txt names
   files     symlink everything under profile/home/ into the same path in <profile>
 
 What a run adds is recorded in <profile>/.skills-sync.json, so removing an entry
@@ -376,7 +377,7 @@ def outside_skills(repo):
 
 def wanted_skills(repo):
     """Skill name -> source folder for every global skill, plus the excluded names."""
-    wanted = {p.parent.name: repo / p.parent.name for p in repo.glob("*/SKILL.md") if not skill_project(p)}
+    wanted = {p.parent.name: p.parent for p in repo.glob("plugins/*/skills/*/SKILL.md")}
     outside, excluded = outside_skills(repo)
     for name, src in outside.items():
         if name not in excluded and src.parent != repo:
@@ -413,16 +414,14 @@ def sync_project_skills(repo):
         if line.strip() and not line.startswith("#"):
             name, checkout = line.split(None, 1)
             projects[name] = Path(checkout.strip()).expanduser()
-    for skill_md in sorted(repo.glob("*/SKILL.md")):
+    for skill_md in sorted(repo.glob("project-skills/*/SKILL.md")):
         project = skill_project(skill_md)
-        if not project:
-            continue
         checkout = projects.get(project)
         if not checkout or not checkout.is_dir():
             warn(None, f"{skill_md.parent.name}: project {project!r} has no checkout in projects.txt")
             continue
         name = skill_md.parent.name
-        link(checkout, repo, repo / name, checkout / ".claude/skills" / name, f"project skill {name}")
+        link(checkout, repo, skill_md.parent, checkout / ".claude/skills" / name, f"project skill {name}")
 
 
 def sync_files(profile, repo, state):

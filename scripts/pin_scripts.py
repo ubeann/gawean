@@ -6,7 +6,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
 pins = dict(line.split("==") for line in (root / "tests/requirements.txt").read_text().split())
-for path in sorted(root.glob("*/references/*.py")):
+for path in sorted([*root.glob("plugins/*/skills/*/references/*.py"), *root.glob("project-skills/*/references/*.py")]):
     text = path.read_text()
     beside = [text] + [p.read_text() for p in path.parent.glob("*.py")
                        if re.search(rf"^\s*(?:import|from) {p.stem}\b", text, re.M)]

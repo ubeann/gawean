@@ -23,4 +23,4 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/pw/node_modules
       - name: Art handover gate
-        run: for p in art/*/pack.json; do uv run brand-art/references/check.py --handover "$(dirname "$p")" || exit 1; done
+        run: for p in art/*/pack.json; do uv run plugins/studio/skills/brand-art/references/check.py --handover "$(dirname "$p")" || exit 1; done

@@ -13,7 +13,7 @@ class ScriptMetadataTest(unittest.TestCase):
 
     def test_every_script_declares_the_packages_it_imports_at_the_tested_pins(self):
         checked = 0
-        for path in sorted(ROOT.glob("*/references/*.py")):
+        for path in sorted([*ROOT.glob("plugins/*/skills/*/references/*.py"), *ROOT.glob("project-skills/*/references/*.py")]):
             text = path.read_text()
             # what the script imports, and what a script beside it that it imports does
             read = [text] + [p.read_text() for p in path.parent.glob("*.py")

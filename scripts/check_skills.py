@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Validate every <name>/SKILL.md: frontmatter name matches the folder,
-description is present, every references/ path mentioned exists, no file names
-an install path such as ~/.claude/skills/, and a `project:` key names a project
-listed in projects.txt. Also checks that the shared profile/*.json files parse."""
+"""Validate every skill: plugins/<plugin>/skills/<name>/ and project-skills/<name>/.
+
+The frontmatter name matches the folder and no two skills share one, the description
+is present, every references/ path mentioned exists, and no file names an install path
+such as ~/.claude/skills/. A plugin skill has no `project:` key; a project skill has one
+that projects.txt lists. Also checks that the shared profile/*.json files parse."""
 import json
 import re
 import sys
@@ -16,11 +18,17 @@ projects = {
     for line in (ROOT / "projects.txt").read_text().splitlines()
     if line.strip() and not line.startswith("#")
 }
-skills = sorted(p for p in ROOT.glob("*/SKILL.md"))
+skills = sorted(ROOT.glob("plugins/*/skills/*/SKILL.md")) + sorted(ROOT.glob("project-skills/*/SKILL.md"))
 if not skills:
     errors.append("no skills found")
+for stray in sorted(set(ROOT.rglob("SKILL.md")) - set(skills)):
+    errors.append(f"{stray.relative_to(ROOT)}: a skill lives in plugins/<plugin>/skills/<name>/ or project-skills/<name>/")
+names = [skill.parent.name for skill in skills]
+for name in sorted({n for n in names if names.count(n) > 1}):
+    errors.append(f"{name}: two skills have this name; a skill is linked and called by its bare name")
 for skill in skills:
     folder = skill.parent
+    in_plugin = folder.parent.name == "skills"
     text = skill.read_text()
     m = re.match(r"---\n(.*?)\n---\n", text, re.S)
     if not m:
@@ -33,7 +41,9 @@ for skill in skills:
     if not front.get("description"):
         errors.append(f"{folder.name}: empty description")
     project = front.get("project")
-    if project and project not in projects:
+    if in_plugin and project:
+        errors.append(f"{folder.name}: a skill with `project:` belongs in project-skills/, outside every plugin")
+    elif not in_plugin and project not in projects:
         errors.append(f"{folder.name}: project {project!r} is not listed in projects.txt")
     # "../<skill>/references/x" is a file of the skill beside this one.
     for ref in set(re.findall(r"(?:\.\./[\w-]+/)?references/[\w./-]+", text)):

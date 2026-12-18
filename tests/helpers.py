@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def skill(name, *parts):
     """A file of one skill. The only place that knows where skills sit in the repo."""
-    return ROOT / name / Path(*parts)
+    (folder,) = [*ROOT.glob(f"plugins/*/skills/{name}"), *ROOT.glob(f"project-skills/{name}")]
+    return folder / Path(*parts)
 
 
 def run(*cmd, **kwargs):
