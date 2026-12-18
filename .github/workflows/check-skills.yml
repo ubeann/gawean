@@ -9,7 +9,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/check_skills.py
-      - run: python3 -m pip install --quiet pillow numpy
+      - name: Install the tools mise.toml pins (uv, ruff, shellcheck, node)
+        uses: jdx/mise-action@v5
+      - name: Skill checker, ruff, shellcheck
+        run: mise run lint
+      - name: Install ffmpeg and playwright-core for the tests that need them
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          npm install --silent --no-save --prefix "$RUNNER_TEMP/pw" playwright-core@1.66.1
+      - name: Script tests
+        run: mise run test
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
       - name: Art handover gate
-        run: for p in art/*/pack.json; do python3 brand-art/references/check.py --handover "$(dirname "$p")" || exit 1; done
+        run: for p in art/*/pack.json; do uv run brand-art/references/check.py --handover "$(dirname "$p")" || exit 1; done

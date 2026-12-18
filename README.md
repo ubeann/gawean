@@ -46,6 +46,8 @@ One character, a costume for each skill. How it is made, and how a new skill get
 <name>/SKILL.md           the skill: frontmatter, steps with completion criteria
 <name>/references/        files the skill points at, loaded only when needed
 scripts/check_skills.py   validates frontmatter and reference links
+tests/                    one test file per skill's scripts, and per script in scripts/
+mise.toml                 the tools CI pins (uv, ruff, shellcheck, node) and the tasks it runs
 scripts/sync_profiles.py  syncs skills and profile/ into every Claude profile
 scripts/link.sh           the skills step only
 projects.txt              project name -> checkout path for project-scoped skills
@@ -70,6 +72,7 @@ AGENTS.md                 pointers for any coding agent working here
 
 ```sh
 python3 scripts/check_skills.py   # validate every skill
+mise run check                    # what CI runs: the checker, ruff, shellcheck and the script tests
 python3 scripts/sync_profiles.py  # sync every profile: plugins, mcp, settings, skills, files
 python3 scripts/sync_profiles.py --dry-run --only settings   # preview one step
 python3 scripts/sync_profiles.py --drift    # what a profile has that the repo does not

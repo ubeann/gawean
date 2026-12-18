@@ -1,0 +1,22 @@
+# Tools for working on this repo and for CI. A skill's user needs none of them.
+[tools]
+uv = "0.13.17"
+ruff = "0.17.7"
+shellcheck = "0.12.0"
+node = "24"
+
+[tasks.lint]
+description = "The skill checker, ruff and shellcheck"
+run = [
+  "python3 scripts/check_skills.py",
+  "ruff check .",
+  "git ls-files -z '*.sh' | xargs -0 shellcheck",
+]
+
+[tasks.test]
+description = "The script tests, on the Pillow and numpy that the scripts pin"
+run = "uv run --no-project --python 3.12 --with-requirements tests/requirements.txt python -m unittest discover -s tests"
+
+[tasks.check]
+description = "Everything CI runs"
+depends = ["lint", "test"]
