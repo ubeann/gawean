@@ -12,6 +12,7 @@ art/<name>/
   seed/         what the owner made or picked
   hero/         the approved hero, one file per version (hero-v1.png, hero-v2.png)
   sheet/        turnaround and expressions (mascot), siblings (set)
+  face-kit.png  a mascot's eye and mouth shapes, kept out of sheet/: not a pose to score against the hero
   raw/          vendor downloads, untouched
   out/          cleaned, shippable files
   log.jsonl     one line per generation call
@@ -76,7 +77,7 @@ A dark or tinted version, a recolour, a drawing simplified for small sizes and a
 2. **Identity text**: 30 to 90 words naming body shape, proportions, colours in hex, eyes, the one memorable feature, and the rendering and light. The character brief's Locked rows supply everything but the rendering and light, numbers included. Paste it into every prompt **verbatim**; a reworded description slowly changes the character. Describe what the character has, completely: "its face is only two small black ovals" holds where "no mouth" does not. In the toolbox comparison, two of four models added a smile to a "no mouth" mascot as soon as the prompt asked for a happy expression.
 3. **Turnaround**: front, three-quarter, side, back, same scale, same plain background, flat even light, generated from the hero. A sheet whose panels disagree teaches the disagreement to every later image, so score each panel against the hero before keeping it.
 4. **Expressions**: one per row of the character brief's Moments field, generated from the front panel, with the body in the state the brief's body mechanic gives that moment. A mascot with no brief yet falls back to the product's states: neutral, happy (success), thinking (loading), surprised, sorry (error), working (empty state). Give each its **emanata**, the marks drawn around the character (motion lines, sparkles, a steam puff, a sweat drop): at icon and notification sizes the face is a few pixels and the marks carry the emotion. Fix their line weight and colour in the identity text so every expression draws them the same way.
-5. **Face kit**: the eye and mouth shapes the expressions are built from, drawn once (open, closed, happy arcs, wide, the mouths the states need; none for a mouthless mascot) and saved as `sheet/face-kit.png`. A new expression combines shapes from the kit, which is what keeps a large expression set reading as one face.
+5. **Face kit**: the eye and mouth shapes the expressions are built from, drawn once (open, closed, happy arcs, wide, the mouths the states need; none for a mouthless mascot) and saved as `face-kit.png`, outside `sheet/`. A new expression combines shapes from the kit, which is what keeps a large expression set reading as one face.
 6. **Base construction**: when several mascots form a family, they share the eye and face design, the line and the rendering, and differ in silhouette and colour.
 7. **One character, many costumes**: a single hero dressed per job, each costume generated from the hero alone with the costume, its pose and a kit expression as the one change, under the rules in the art bible's Costumes and casts. In this repo's cast, 9 of 9 costumes held identity on the first call (`gpt_image_2_medium` through Recraft's `image_edit`).
 

@@ -2,7 +2,7 @@
 """Check generated art against an identity pack.
 
   check.py --pack art/<name>/pack.json                 validate the pack itself
-  check.py art/<name>/pack.json out/*.png              score each image against the pack
+  check.py art/<name>/pack.json out/*                  score each raster image against the pack; SVGs and folders are skipped
   check.py art/<name>/pack.json out/*.png --sheet s.png   also write a contact sheet
   check.py --lineup lineup.png icon.png rivals/*.png   the icon among its category at home-screen sizes
   check.py art/<name>/pack.json raw/*.png --record art/<name>/review.json   also record each verdict
@@ -54,7 +54,7 @@ from pathlib import Path
 
 try:
     import numpy as np
-    from PIL import Image, ImageDraw, ImageOps
+    from PIL import Image, ImageDraw, ImageOps, UnidentifiedImageError
     LANCZOS = getattr(Image, "Resampling", Image).LANCZOS
     BILINEAR = getattr(Image, "Resampling", Image).BILINEAR
 except ImportError:
@@ -127,6 +127,15 @@ def load(path, size=WORK):
     im.thumbnail((size, size), LANCZOS)
     a = np.asarray(im, float)
     return a[..., :3], a[..., 3] / 255.0
+
+
+def raster(path):
+    """Whether Pillow reads the file as an image: an SVG or a folder (the icon set) is not one."""
+    try:
+        Image.open(path).close()
+        return True
+    except (IsADirectoryError, UnidentifiedImageError):
+        return False
 
 
 def subject_mask(rgb, alpha):
@@ -552,6 +561,12 @@ def main():
         sys.exit("pack is invalid:\n" + "\n".join(f"- {e}" for e in errors))
     for e in incomplete:
         print(f"note: pack not finished: {e}")
+    images = [p for p in args.images if raster(p)]
+    skipped = [p for p in args.images if p not in images]
+    if skipped:
+        print(f"skipped, not a raster image: {', '.join(skipped)}")
+    if not images:
+        sys.exit("no raster image to score")
     pal_names, pal_lab = palette_lab(pack)
     ramps = palette_ramps(pal_lab)
     hero = base / pack["hero"]
@@ -564,9 +579,9 @@ def main():
     hero_r = measure(hero, pack["family"], checks, pal_names, pal_lab, ramps, [])
 
     rows, failed = [], 0
-    print(f"| image | palette | off | dom/sec/acc | value | loud | texture | shape | status |")
-    print(f"|---|---|---|---|---|---|---|---|---|")
-    for p in args.images:
+    print("| image | palette | off | dom/sec/acc | value | loud | texture | shape | status |")
+    print("|---|---|---|---|---|---|---|---|---|")
+    for p in images:
         r = measure(p, pack["family"], checks, pal_names, pal_lab, ramps, shape_refs, hero_r)
         found = verdict(r, checks, pack["family"], hero_r)
         failed += bool(found)
@@ -582,10 +597,10 @@ def main():
             print(f"- {r['image']}: {f}")
     print(f"\n{len(rows)} images, {failed} with findings")
     if args.sheet:
-        contact_sheet([hero] + list(args.images), ["HERO " + hero.name] + [Path(p).name for p in args.images], args.sheet)
+        contact_sheet([hero] + images, ["HERO " + hero.name] + [Path(p).name for p in images], args.sheet)
         print(f"contact sheet: {args.sheet}")
     if args.record:
-        record(args.record, [(p, found) for p, (_, found) in zip(args.images, rows)], args.pack_or_flag)
+        record(args.record, [(p, found) for p, (_, found) in zip(images, rows)], args.pack_or_flag)
         print(f"recorded: {args.record}")
     sys.exit(1 if failed else 0)
 

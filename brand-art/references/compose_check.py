@@ -11,10 +11,13 @@ layout with its letters hidden and everything else kept, chips and plates includ
 `*{color:transparent!important}`): the glyphs are the pixels that differ. Give either or both.
 
 Per layout it measures:
-  figure    share of the canvas the figures cover                                    (plates)
+  figures   how many separate figures differ from the plate, touching ones as one. Fewer than placed: one
+            melted into its ground with no outline to give it away                    (plates)
+  figure    share of the canvas the figures cover, with all an outline encloses       (plates)
   camo      share of coloured figure pixels that share a hue (within camo_hue degrees) and a value
             (within camo_l L*) with a coloured ground colour around them: the costume that melts into
-            its own card, the navy body on a blue banner. An outline between them does not count.
+            its own card, the navy body on a blue banner. An outline between them does not count, and
+            a body the very colour of its ground counts as camouflaged.
   busy      in the bare render, the share of pixels under a letter or word that are not the main
             colour beneath it, for the worst one: a cloud, a sun or a pair of shoes under the title.
             Text on a flat plate, sky or chip measures 0                                 (bare)
@@ -37,7 +40,7 @@ from pathlib import Path
 
 try:
     import numpy as np
-    from PIL import Image, ImageFilter, ImageOps
+    from PIL import Image, ImageDraw, ImageFilter, ImageOps
     LANCZOS = getattr(Image, "Resampling", Image).LANCZOS
 except ImportError:
     sys.exit("needs Pillow and numpy: python3 -m pip install pillow numpy")
@@ -78,6 +81,27 @@ def grow(mask, px):
     for _ in range(max(1, px // 4)):
         im = im.filter(ImageFilter.MaxFilter(9))
     return np.asarray(im) > 127
+
+
+def filled(mask):
+    """The mask with its holes closed: what a figure's outline encloses is figure, even where it is
+    the colour of the ground and so no different from the plate."""
+    im = Image.fromarray(np.pad(mask, 1).astype(np.uint8) * 255).copy()  # floodfill's writes are lost on an image sharing the array's memory
+    ImageDraw.floodfill(im, (0, 0), 128)
+    return (np.asarray(im) != 128)[1:-1, 1:-1]
+
+
+def count_figures(mask, share=0.002):
+    """Separate regions of the mask that cover at least 0.2% of the canvas: a speck is not a figure."""
+    im = Image.fromarray(mask.astype(np.uint8) * 255).copy()
+    n, left = 0, int(mask.sum())
+    while left:
+        y, x = np.argwhere(np.asarray(im) == 255)[0]
+        ImageDraw.floodfill(im, (int(x), int(y)), 0)
+        now = int((np.asarray(im) == 255).sum())
+        n += left - now >= share * mask.size
+        left = now
+    return n
 
 
 def ground_colours(ring_lab, step=6.0, share=0.05):
@@ -153,7 +177,8 @@ def measure_text(rgb, bare_path, r):
 
 def measure(path, plate_path, bare_path=None):
     im, rgb = load(path)
-    r = {"image": Path(path).name, "path": str(path), "figure": None, "camo": None, "map": None, "text_map": None}
+    r = {"image": Path(path).name, "path": str(path), "figure": None, "figures": None, "camo": None, "map": None,
+         "text_map": None}
     if bare_path:
         r["text_map"] = measure_text(rgb, bare_path, r)
     if not plate_path:
@@ -163,11 +188,11 @@ def measure(path, plate_path, bare_path=None):
         sys.exit(f"{plate_path}: size differs from {path}")
     L, P = lab(rgb), lab(plate)
     fig = np.linalg.norm(L - P, axis=-1) > CHECKS["diff_de"]
-    fig = np.asarray(Image.fromarray((fig * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3))) > 127
+    fig = filled(np.asarray(Image.fromarray((fig * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(3))) > 127)
     long = max(fig.shape)
     inner, outer = (round(long * k) for k in CHECKS["ring"])
     ring = grow(fig, outer) & ~grow(fig, inner)
-    r["figure"], r["camo"] = fig.mean(), 0.0
+    r["figure"], r["figures"], r["camo"] = fig.mean(), count_figures(fig), 0.0
     if fig.sum() < 50 or ring.sum() < 50:
         r["error"] = "no figures found: is the plate the same layout without them?"
         return r, im
@@ -198,7 +223,8 @@ def verdict(r):
     if r["camo"] is not None and r["camo"] > CHECKS["camo_max"]:
         out.append(f"camo {r['camo']:.0%} of the coloured figure pixels match the ground around them "
                    f"(max {CHECKS['camo_max']:.0%}): move the ground to the costume's complement, "
-                   f"a neutral, or a value at least {CHECKS['camo_l']:.0f} L* away")
+                   f"a neutral, or a value at least {CHECKS['camo_l']:.0f} L* away. Ground seen through a figure "
+                   f"counts too: the map shows which")
     return out
 
 
@@ -251,9 +277,11 @@ def main():
     ap.add_argument("--record", help="write each layout's result into this review.json")
     args = ap.parse_args()
     rows, failed = [], 0
-    pct = lambda v: "-" if v is None else f"{v:.0%}"
-    print("| layout | figure | camo | busy | contrast | status |")
-    print("|---|---|---|---|---|---|")
+
+    def pct(v):
+        return "-" if v is None else f"{v:.0%}"
+    print("| layout | figures | figure | camo | busy | contrast | status |")
+    print("|---|---|---|---|---|---|---|")
     for p in args.layouts:
         p = Path(p)
         plate = Path(args.plates) / p.name if args.plates else p.with_suffix(".plate.png")
@@ -269,7 +297,7 @@ def main():
         failed += bool(r["found"])
         rows.append((r, im))
         con = "-" if r.get("contrast") is None else f"{r['contrast']:.1f}:1"
-        print(f"| {r['image']} | {pct(r['figure'])} | {pct(r['camo'])} | {pct(r.get('busy'))} | {con} | "
+        print(f"| {r['image']} | {'-' if r['figures'] is None else r['figures']} | {pct(r['figure'])} | {pct(r['camo'])} | {pct(r.get('busy'))} | {con} | "
               f"{'fail' if r['found'] else 'pass'} |")
     print()
     for r, _ in rows:

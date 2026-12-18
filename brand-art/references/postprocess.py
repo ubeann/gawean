@@ -87,7 +87,10 @@ def pack_palette(pack_path):
 
 # ---------- normalize
 
-SVG_COLOUR = re.compile(r'rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b')
+# Where an SVG holds a colour: these attributes, and the same properties in a style attribute or a <style>
+# sheet. Anywhere else a #abc is an id (href="#abc"), and inside a value url(#abc) is one too.
+SVG_PAINT = re.compile(r'(?<![\w-])(fill|stroke|stop-color|flood-color|color)(\s*=\s*"[^"]*"|\s*=\s*\'[^\']*\'|\s*:[^;"\'}<]+)')
+SVG_COLOUR = re.compile(r'url\([^)]*\)|rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b')
 
 
 def parse_colour(s):
@@ -157,6 +160,27 @@ def cmd_normalize(a):
 
 # ---------- snap
 
+def snap_svg(text, cols, pal_lab, max_de):
+    """Every colour of the SVG to its nearest palette colour, unless that is further than max_de."""
+    changes = {}
+
+    def colour(m):
+        if m.group(0).startswith("url("):
+            return m.group(0)
+        rgb = parse_colour(m.group(0))
+        de = np.linalg.norm(pal_lab - to_lab(np.array(rgb, float)), axis=1)
+        i = int(de.argmin())
+        if de[i] > max_de:
+            changes[m.group(0)] = f"kept (nearest {cols[i]} is dE {de[i]:.0f}, over {max_de:.0f})"
+            return m.group(0)
+        if de[i] > 0.5:
+            changes[m.group(0)] = f"{cols[i]} (dE {de[i]:.0f})"
+        return cols[i]
+
+    text = SVG_PAINT.sub(lambda m: m.group(1) + SVG_COLOUR.sub(colour, m.group(2)), text)
+    return text, changes
+
+
 def cmd_snap(a):
     cols, _ = pack_palette(a.pack)
     pal_rgb = np.array([hex_rgb(h) for h in cols], float)
@@ -164,20 +188,7 @@ def cmd_snap(a):
     for src in a.inputs:
         kind = sniff(src)
         if kind == "svg":
-            text = Path(src).read_text()
-            changes = {}
-            def repl(m):
-                rgb = parse_colour(m.group(0))
-                de = np.linalg.norm(pal_lab - to_lab(np.array(rgb, float)), axis=1)
-                i = int(de.argmin())
-                if de[i] > a.max_de:
-                    changes[m.group(0)] = f"kept (nearest {cols[i]} is dE {de[i]:.0f}, over {a.max_de:.0f})"
-                    return m.group(0)
-                if de[i] > 0.5:
-                    changes[m.group(0)] = f"{cols[i]} (dE {de[i]:.0f})"
-                return cols[i]
-            body_start = text.index(">", text.index("<svg")) + 1
-            text = text[:body_start] + SVG_COLOUR.sub(repl, text[body_start:])
+            text, changes = snap_svg(Path(src).read_text(), cols, pal_lab, a.max_de)
             dst = out_path(src, a.out, "-snap", "svg")
             dst.write_text(text)
             print(f"{src} -> {dst}")
