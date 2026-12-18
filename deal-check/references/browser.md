@@ -25,6 +25,8 @@ if (typeof r === 'string') r = JSON.parse(r);
 if (typeof r === 'string') r = JSON.parse(r);
 ```
 
+**`keep` is shared between helpers running at the same time.** One helper's `keep.tid` was overwritten by another's: give each helper a key prefix and use literal tab ids. Tabs opened before a round of helpers were gone after it: reopen them.
+
 **`keep` lasts one turn.** It was empty at the start of both later user turns. Write results into `keep` inside the loop, never after it (a failed run keeps what was already assigned), and put the data on disk before the turn ends.
 
 ## Errors and what they meant
@@ -54,6 +56,8 @@ const data = JSON.stringify(keep.shoes);
 t.eval(`(()=>{const a=document.createElement('a');a.textContent='DOWNLOAD ROWS';a.download='rows.json';a.href='data:application/json;charset=utf-8,'+encodeURIComponent(${JSON.stringify(data)});a.style.cssText='position:fixed;top:0;left:0;z-index:99999;background:red;padding:20px';document.body.appendChild(a);return 'ok'})()`);
 console.log(JSON.stringify(t.locate(['DOWNLOAD ROWS'])));
 ```
+
+On a long page, prepend the link to `<body>`: appended at the end, `locate` returned null. The `download` tool rejects `blob:` URLs.
 
 Then the `download` tool with that tab and ref. It replies with the saved path under `~/Downloads/yab/Task <id>/`; copy the file into the run folder.
 
