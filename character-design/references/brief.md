@@ -47,6 +47,8 @@ A form several rivals already hold needs a reason strong enough to carry it, and
 
 One paragraph: where it comes from, what it wants, why it is in this product. It explains at least one feature of the body and the role, and it can be retold in two sentences.
 
+**Name**: what the character is called, or that it has none, and the line of the story it comes from. Say it aloud in the market's languages; a name that means something else there is a misread.
+
 ## 7. Body mechanic
 
 The one thing the body does that shows the product's state. One simple body that squashes, stretches, puffs or melts carries more than any accessory: Duolingo's Duo is "very geometric and basically just a body with wings" ([Duolingo, Building character](https://blog.duolingo.com/building-character/)).

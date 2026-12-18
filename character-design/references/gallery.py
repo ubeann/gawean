@@ -9,6 +9,7 @@ Needs Pillow.
 """
 import argparse
 import sys
+from pathlib import Path
 
 try:
     from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -50,6 +51,7 @@ def main():
         draw.ellipse((x + 8, y + 8, x + 8 + badge, y + 8 + badge), fill="#141414")
         draw.text((x + 8 + badge / 2, y + 8 + badge / 2), str(i + 1), fill="white", font=number, anchor="mm")
     draw.text((gap, sheet.height - foot / 2), a.note, fill="#666666", font=font(tile // 16), anchor="lm")
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     sheet.save(a.out)
     print(f"{a.out}: {len(a.images)} sketches, numbered 1 to {len(a.images)}")
 
