@@ -5,7 +5,7 @@
 
 A record passes when its header is filled, every closed unit has all five gate cells, and, once
 its Status is `reviewed` or `shipped`, the Review section names a reviewer, counts the findings,
-lists every high and medium one, and leaves no high finding open. A `shipped` record has its PR.
+lists as many high and medium ones as it counts, and leaves no high finding open. A `shipped` record has its PR.
 An index passes when it links the record, stays within --max-lines and repeats no heading.
 
 Exits 0 when everything passes, 1 with one line per failure. Standard library only.
@@ -32,15 +32,21 @@ def sections(text):
     return head, {rest[i].strip(): rest[i + 1] for i in range(0, len(rest), 2)}
 
 
-def table(body):
-    """Rows of the first markdown table in body, as dicts keyed by its header cells."""
+def table(body, name):
+    """Header cells and rows (dicts keyed by them) of the first markdown table in body, and an error
+    for each row whose cell count differs from the header's. `\\|` is a pipe inside a cell."""
     rows = [line.strip() for line in body.splitlines() if line.strip().startswith("|")]
-    cells = [[c.strip() for c in row.removeprefix("|").removesuffix("|").split("|")] for row in rows]
+    cells = [[c.strip() for c in re.split(r"(?<!\\)\|", row.removeprefix("|").removesuffix("|"))] for row in rows]
     if len(cells) < 2:
-        return [], []
+        return [], [], []
     header = cells[0]
-    data = [row for row in cells[2:] if len(row) == len(header)]
-    return header, [dict(zip(header, row)) for row in data]
+    data, errors = [], []
+    for line, row in zip(rows[2:], cells[2:]):
+        if len(row) == len(header):
+            data.append(dict(zip(header, row)))
+        else:
+            errors.append(f"{name} table row {line!r} has {len(row)} cells, want {len(header)} (write a | inside a cell as \\|)")
+    return header, data, errors
 
 
 def field(text, name):
@@ -63,7 +69,8 @@ def check_record(path):
     if status == "shipped" and blank(field(head, "PR") or ""):
         errors.append("Status is shipped and PR is empty")
 
-    header, units = table(parts.get("Units", ""))
+    header, units, malformed = table(parts.get("Units", ""), "Units")
+    errors += malformed
     if header != COLUMNS:
         errors.append(f"Units table columns are {header}, want {COLUMNS}")
     elif not units:
@@ -84,7 +91,8 @@ def check_record(path):
         counts = re.fullmatch(r"(\d+) high, (\d+) medium, (\d+) low", field(review, "Findings") or "")
         if not counts:
             errors.append("Review: Findings is not `N high, N medium, N low`")
-        _, findings = table(review)
+        _, findings, malformed = table(review, "Review")
+        errors += malformed
         listed = {"high": 0, "medium": 0}
         for f in findings:
             severity = f.get("Severity", "").lower()
@@ -98,7 +106,7 @@ def check_record(path):
                 errors.append(f"Review: high finding {label!r} is open")
         if counts:
             for severity, stated in zip(("high", "medium"), map(int, counts.groups())):
-                if listed[severity] < stated:
+                if listed[severity] != stated:
                     errors.append(f"Review: {stated} {severity} counted, {listed[severity]} listed")
 
     if not [line for line in parts.get("Open", "").splitlines() if line.strip()]:
@@ -110,7 +118,8 @@ def check_index(path, record, max_lines):
     errors = []
     text = path.read_text()
     lines = text.splitlines()
-    if record.name not in text:
+    targets = re.findall(r"\]\(<?([^)\s>#]+)", text)  # [text](target), [text](<target>), [text](target#part)
+    if record.resolve() not in {(path.parent / t).resolve() for t in targets}:
         errors.append(f"index does not link {record.name}")
     if len(lines) > max_lines:
         errors.append(f"index is {len(lines)} lines, over {max_lines}: move a slice's detail into its record")
