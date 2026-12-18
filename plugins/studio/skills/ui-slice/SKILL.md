@@ -52,7 +52,7 @@ Build from `DESIGN.md`, `PRODUCT.md` and the brief. When the owner asks to explo
 
 Use the shared components, and move a part into them when a second page needs it. Remove what the unit replaces in the same commit: the old markup, its styles, its copy keys. Write copy in every language the app ships. Add the unit's new states to the picture tool's scenarios.
 
-Done when the part renders in every state it has (loading, empty, failed, its longest value, each language) and a search finds no caller of what it replaced.
+Done when the part renders in every state it has (loading, empty, failed, its longest value, a missing value, each language) and a search finds no caller of what it replaced.
 
 ### 4. Gate the unit
 
@@ -64,7 +64,7 @@ Fill the unit's row in the record, one result per cell with its number:
 | Pictures | every state has an after, compared against before only this unit's pictures moved, and you have looked at each one that moved |
 | Sweep | no sideways scroll and no overlap at any check width or at the smallest window |
 | Drift | the drift count of `design-direction` (its step 6) on the unit's screens is within budget |
-| Faults | each hard moment is tried by hand or by a test: a read that fails, a cancel, a save that fails, an empty list, the longest value, the second language |
+| Faults | each hard moment is tried by hand or by a test: a read that fails, a cancel, a save that fails, an empty list, the longest value, a missing value, the second language |
 
 A check you run a second time from the scratchpad becomes a target of the picture tool or the check command, in its own commit, before the unit closes.
 

@@ -1,6 +1,6 @@
 # The six lenses
 
-Each lens is one kind of behaviour a screen can block. Every check has an id (used in findings and in the report matrix), the check, and the **failure signal** you can see on a screen. The examples come from UX Peak and Tim Gabe breakdowns and, for A10, A11 and T9, from a desktop browser audit. They show what passing looks like, not the only way to pass. On a desktop app, read A2 and A3 as `inputs.md`'s native branch describes.
+Each lens is one kind of behaviour a screen can block. Every check has an id (used in findings and in the report matrix), the check, and the **failure signal** you can see on a screen. The examples come from UX Peak and Tim Gabe breakdowns and, for A10, A11 and T9, from a desktop browser audit; A12, T10, T11 and O10 come from Sajid's [The UI Screens You Forgot to Design](https://www.youtube.com/watch?v=3OxMNHG4usM). They show what passing looks like, not the only way to pass. On a desktop app, read A2 and A3 as `inputs.md`'s native branch describes.
 
 ## Decide: can the user choose without guessing?
 
@@ -43,6 +43,7 @@ Each lens is one kind of behaviour a screen can block. Every check has an id (us
 | A9 | Nothing waits on motion | Input blocked until an entrance sequence finishes; a celebration that must play out before Continue works; a 400 ms transition on a tab switched all day | The form is usable on the first paint while the art draws in; a tap during a celebration skips to its end; tabs switch instantly |
 | A10 | Every frequent action has a key, and the key that brings something up also puts it away | A command used daily reachable only through a menu or the pointer; a second press of the same shortcut does something else | ⌘T raises the field and ⌘T again puts it away; a pair separates with the key that made it |
 | A11 | What the pointer carries stays under it, and the drop shows before release | A dragged item drifts from the pointer; a drop target appears only after a pause, or never | The tab stays under the pointer as it passes a split pair; the page shows its edges as a tab is carried over it |
+| A12 | A sent action answers at once and runs once | Create shows nothing for a second, so a second tap makes a duplicate; a checkbox that waits on the server with its own spinner | Spinner inside the button at the button's width, further taps ignored until the answer; a checkbox that ticks at once and rolls back with a message if the save fails (never for payments or deletes) |
 
 ## Trust: what doubt is left unanswered?
 
@@ -53,10 +54,12 @@ Each lens is one kind of behaviour a screen can block. Every check has an id (us
 | T3 | Claims are specific | Round numbers, "fast", "easy" | 4.9 from 221 reviews, "start in two taps", "2 min away" |
 | T4 | The likely objection is answered where it arises | Fear of lock-in, taste, or plans changing left to the FAQ | "Cancel anytime" inside the subscribe card, flavour tooltip, "Free cancellation before 26 March" under Reserve |
 | T5 | Reassurance is relevant to this buyer | Generic badges everyone expects (free shipping) | "Third-party tested for heavy metals" on a supplement |
-| T6 | The UI survives any content | Nav icons that vanish over a bright photo; card text baked onto the image | Icon containers with contrast; details below the photo |
+| T6 | The UI survives any content | Nav icons that vanish over a bright photo; card text baked onto the image; `undefined` or `NaN` where a value is missing; a long name or balance pushing its neighbour out of the panel; "1 results" | Icon containers with contrast; details below the photo; "Not set" for a missing price and a total of the prices that exist; a name wrapped to two lines, then cut; big numbers rounded; zero, one and many each with their own words |
 | T7 | The user can confirm the right target | Sending money with only a name; one account shown when several exist | Photo beside the recipient; from-account and to-account both visible |
 | T8 | Every failure says what happened, whether it can be undone, and what to do next | "Something went wrong", a declined payment with no reason, a dead end | A decline alert that says to check the balance, with Contact support beside it |
 | T9 | Undo brings back everything the action took | Reopen restores the page but not its Back history; one half of a pair comes back alone | A reopened tab keeps its history and scroll; one ⇧⌘T brings back a pair closed together |
+| T10 | A failure breaks only what failed, and keeps what the user gave | One failed chart turns the whole panel into an error; "Sync failed" when 4 of 5 accounts synced; a failed save clears the form; the only sign is a toast that closes while the problem stays | The error and Try again inside the chart's own box; "Couldn't sync Chase Checking" with its own Reconnect and a mark on that account in the sidebar; the form keeps every value with the error at its top; an error ID with a copy button |
+| T11 | A field error shows once the user is done, and by more than colour | The amount turns red before anything is typed; an error marked only in red | Checked when the user leaves the field and cleared the moment it is fixed; an icon and a message beside the colour |
 
 ## Commit: is there a reason to keep going?
 
@@ -79,9 +82,10 @@ Each lens is one kind of behaviour a screen can block. Every check has an id (us
 | O1 | Context survives the task | Filters on a full page that hides the results; title lost on scroll | Sheet over the results; title moves into a sticky header |
 | O2 | Navigation holds the core destinations only | Help, logout, legal, or back buttons in the bottom nav; more than five tabs | 3 to 5 tabs, a central create action where creation is core |
 | O3 | The current location is unmistakable | Active tab changes only its label colour | At least two changes: icon fill and colour, or colour and label weight |
-| O4 | Every empty state has a next step | "You have no projects" | A line on the benefit, one or two tips, a "Create project" button |
+| O4 | Every empty state names its cause and has a next step | "You have no projects"; one "No data" for a new account, a search with no match, and a list that is all done | New: a short headline, one sentence on what goes here and how it gets here, one button that does that; no match: the query shown with Clear search; all done: said, and allowed to feel good |
 | O5 | The screen fits where the user is in their life cycle | The same home for a first-day user and a power user | Goal setup for new users, today's plan for returners, stats for power users |
 | O6 | After the main action, the user knows what happens next | Order screen as a data dump | "Your order is on the way", a delivery window, the courier with call and message, a visual timeline |
 | O7 | Familiar patterns stay familiar | Novel navigation that has to be learned | Platform conventions, with creativity kept to surfaces that do not carry navigation |
 | O8 | The same situation looks the same everywhere | Two different screens for one limit or error, each with generic copy | One pattern with the count and the date ("2 of 2 sessions used, renews 1 June") |
 | O9 | Motion shows where things came from and went | A sheet that appears from nowhere; a deleted row that vanishes and the list jumps; a route change that loses the scroll position | The sheet slides from the edge its trigger sits on; the deleted row collapses before the list closes up; the list card grows into the detail page |
+| O10 | Waiting keeps the page and says what is coming | The whole page swapped for a spinner; a spinner that flashes on a read that takes 0.3 s; generic gray bars, then the content jumps as it lands; a refresh that blanks rows already shown; a long sync with a bare spinner | Only the box that holds the data waits; the spinner appears after about 0.5 s and stays at least 200 ms; a skeleton shaped like the real rows, with known labels drawn for real; old rows faded until the new ones land; "2 of 5 done, now syncing Meme Stocks" |

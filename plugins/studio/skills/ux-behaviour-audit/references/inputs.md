@@ -41,6 +41,11 @@ Code signals that point at checks:
 | One route or modal per filter or field in a multi-step flow | A1, O1 |
 | A full-screen route for something that could be a sheet over its parent | O1 |
 | An empty-list branch that renders only text (`length === 0 &&`) | O4 |
+| A list initialised to `[]` before its first read, or a `catch` that sets it to `[]`: the empty state shows while loading or after a failure | O4, T10 |
+| `if (loading) return <Spinner />` above the page's frame, or a spinner with no delay | O10 |
+| A submit handler with no in-flight guard, or a button whose width changes while it sends | A12 |
+| Validation run on every keystroke; an error shown by a red class alone | T11 |
+| Arithmetic or interpolation on a field that can be missing; `text-overflow: ellipsis` in a flex child without `min-width: 0`; `` `${n} results` `` | T6 |
 | Icon buttons with no `aria-label` or an explicit size below 44 | A3 |
 | `position: fixed; bottom: 0` with no `env(safe-area-inset-bottom)` | A3 |
 | Text drawn over an image with no scrim or container | T6 |
