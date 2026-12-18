@@ -65,6 +65,7 @@ project-skills/<name>/    a skill for one checkout of mine, linked there and shi
 scripts/check_skills.py   validates the manifests, frontmatter and reference links
 scripts/pin_scripts.py    writes the pins in tests/requirements.txt into each script's inline metadata
 tests/                    one test file per skill's scripts, and per script in scripts/
+tests/trigger/            prompts that should and should not load each skill, and the runner (paid, run by hand)
 mise.toml                 the tools CI pins (uv, ruff, shellcheck, node) and the tasks it runs
 scripts/sync_profiles.py  syncs skills and profile/ into every Claude profile
 scripts/link.sh           the skills step only
