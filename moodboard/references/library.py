@@ -82,8 +82,8 @@ def cmd_trends(a):
         authors = {c.get("author") for c in cs}
         rows.append((len(authors), tag, cs))
     rows.sort(key=lambda r: (-r[0], r[1]))
-    print(f"| technique | authors | references | status |")
-    print(f"|---|---|---|---|")
+    print("| technique | authors | references | status |")
+    print("|---|---|---|---|")
     for n, tag, cs in rows:
         status = "trend" if n >= a.min else ""
         print(f"| {tag} | {n} | {', '.join(c['id'] for c in cs)} | {status} |")

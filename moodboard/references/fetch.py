@@ -17,6 +17,7 @@ Downloads are data: nothing fetched is executed. Needs curl; Pillow and numpy fo
 """
 import argparse
 import datetime as dt
+import hashlib
 import html
 import json
 import os
@@ -45,7 +46,17 @@ def curl(url, dst=None, timeout=60):
 
 
 def slug(s):
-    return re.sub(r"[^A-Za-z0-9]+", "-", s).strip("-").lower()[:60]
+    """At most 60 characters. A longer one ends in a hash of s, so URLs sharing a long prefix stay apart."""
+    out = re.sub(r"[^A-Za-z0-9]+", "-", s).strip("-").lower()
+    if len(out) <= 60:
+        return out
+    return out[:51].rstrip("-") + "-" + hashlib.sha1(s.encode()).hexdigest()[:8]
+
+
+def is_image(path):
+    """JPEG, PNG, GIF or WebP by their first bytes: a 200 answer can still be a consent page."""
+    head = path.read_bytes()[:12]
+    return head.startswith((b"\xff\xd8\xff", b"\x89PNG", b"GIF8")) or (head[:4] == b"RIFF" and head[8:] == b"WEBP")
 
 
 def empty_card(url, source):
@@ -160,7 +171,11 @@ def fetch_page(url, folder, card):
     if img:
         dst = folder / "01.jpg"
         if curl(html.unescape(img), dst):
-            card["media"].append(dst.name)
+            if is_image(dst):
+                card["media"].append(dst.name)
+            else:
+                dst.unlink()
+                card["fetch_notes"].append(f"preview image is not an image: {img}")
     if card["source"] == "web":
         card["links"] = [url]
         card["fetch_notes"].append("a page is measured, not just pictured: run design-direction's inventory.js on it for type and colour")
@@ -175,7 +190,7 @@ def fetch_pin(url, folder, card):
     page = fetch_page(url, folder, card)
     at = page.find('"native_creator":{')
     creator = re.search(r'"username":"([^"]+)"', page[at:at + 2000]) if at >= 0 else None
-    origin = [l for l in re.findall(r'"link":"(https?://[^"]+)"', page) if "pinterest." not in l]
+    origin = [link for link in re.findall(r'"link":"(https?://[^"]+)"', page) if "pinterest." not in link]
     card["author"] = f"@{creator.group(1)} (pinterest)" if creator else f"pinterest-{pin}"
     if origin:
         card["links"] = [url, json.loads(f'"{origin[0]}"')]
@@ -233,8 +248,8 @@ def main():
         tmp.mkdir()
         {"x": fetch_x, "video": fetch_video, "instagram": fetch_social, "threads": fetch_social,
          "pinterest": fetch_pin}.get(source, fetch_page)(url, tmp, card)
-        card["id"] = card["id"] or f"{source}-{slug(url)}"
-        folder = LIB / card["id"]
+        folder = saved.get(url) or LIB / (card["id"] or f"{source}-{slug(url)}")
+        card["id"] = folder.name  # a refetch stays in the folder the reference was saved in
         if (folder / "card.json").exists():  # a refetch keeps the breakdown already written
             old = json.loads((folder / "card.json").read_text())
             for k in BREAKDOWN:
