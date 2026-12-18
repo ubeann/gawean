@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Count the literal type, spacing, colour, radius and shadow values in SwiftUI, AppKit and UIKit code.
+r"""Count the literal type, spacing, colour, radius and shadow values in SwiftUI, AppKit and UIKit code.
 
     python3 native_inventory.py <file-or-dir> [...] --out screen-<name>.json
 

@@ -128,7 +128,30 @@ def rgb(c):
         p = [x for x in re.split(r"[\s,/]+", m.group(1)) if x]
         h, s, light = float(p[0].rstrip("deg")) / 360, float(p[1].rstrip("%")) / 100, float(p[2].rstrip("%")) / 100
         return tuple(round(x * 255) for x in colorsys.hls_to_rgb(h, light, s))
+    m = re.fullmatch(r"okl(ab|ch)\(([^)]+)\)", c)
+    if m:
+        p = [x for x in re.split(r"[\s/]+", m.group(2)) if x]
+        light = float(p[0].rstrip("%")) / (100 if p[0].endswith("%") else 1)
+        x, y = (float(v.rstrip("%")) * (0.004 if v.endswith("%") else 1) for v in p[1:3])  # 100% is 0.4
+        if m.group(1) == "ch":  # chroma and hue to a and b
+            hue = math.radians(float(p[2].rstrip("deg")))
+            x, y = x * math.cos(hue), x * math.sin(hue)
+        return oklab_to_srgb(light, x, y)
     return None
+
+
+def oklab_to_srgb(light, a, b):
+    """OKLab to 8-bit sRGB, clipped to the gamut (the matrices from Ottosson's OKLab definition)."""
+    lms = [(light + ka * a + kb * b) ** 3 for ka, kb in
+           ((0.3963377774, 0.2158037573), (-0.1055613458, -0.0638541728), (-0.0894841775, -1.2914855480))]
+    linear = [sum(k * v for k, v in zip(row, lms)) for row in
+              ((4.0767416621, -3.3077115913, 0.2309699292),
+               (-1.2684380046, 2.6097574011, -0.3413193965),
+               (-0.0041960863, -0.7034186147, 1.7076147010))]
+    def encode(v):
+        v = min(max(v, 0.0), 1.0)
+        return 12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055
+    return tuple(round(encode(v) * 255) for v in linear)
 
 
 def alpha(c):
@@ -270,7 +293,7 @@ def check_tokens(tokens, budget):
     rows.append(("Spacing tokens off the 4 grid", 0, len(off)))
     findings += [f"spacing token {o} is off the 4 grid; use the nearest multiple of 4" for o in off]
     unreadable = [k for k, v in tokens.colours.items() if rgb(v) is None]
-    findings += [f"colour token {k} is not hex, rgb() or hsl(); drift.py compares it as text only" for k in unreadable]
+    findings += [f"colour token {k} is not hex, rgb(), hsl(), oklab() or oklch(); drift.py compares it as text only" for k in unreadable]
     if not tokens.colours:
         findings.append("no colour tokens: drift.py cannot check the palette")
     return rows, findings
