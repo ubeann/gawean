@@ -1,0 +1,310 @@
+[
+ {
+  "skill": "art-critique",
+  "kind": "fire",
+  "prompt": "Recraft gave me four hero illustrations for onboarding: ./gen/a.png ./gen/b.png ./gen/c.png ./gen/d.png. Which one is best, and does any of them look AI-made?"
+ },
+ {
+  "skill": "art-critique",
+  "kind": "fire",
+  "prompt": "Review ./out/banner.png before it ships. Does the headline break the illustration?"
+ },
+ {
+  "skill": "art-critique",
+  "kind": "miss",
+  "neighbour": "brand-art",
+  "prompt": "Generate five spot illustrations for our empty states in the same style as our mascot."
+ },
+ {
+  "skill": "art-critique",
+  "kind": "miss",
+  "neighbour": "impeccable or design-direction",
+  "prompt": "Review the settings screen in ./shots/settings.png and tell me if the spacing and type hierarchy are right."
+ },
+ {
+  "skill": "brand-art",
+  "kind": "fire",
+  "prompt": "Our fox mascot looks different in every generated image. Make a consistent set: waving, sleeping and celebrating."
+ },
+ {
+  "skill": "brand-art",
+  "kind": "fire",
+  "prompt": "Make an app icon and a hero background scene for our hiking app that match the existing mascot."
+ },
+ {
+  "skill": "brand-art",
+  "kind": "miss",
+  "neighbour": "character-design",
+  "prompt": "We need a mascot for our budgeting app. Before anything is drawn, work out who the character is: personality, backstory and proportions."
+ },
+ {
+  "skill": "brand-art",
+  "kind": "miss",
+  "neighbour": "motion-direction",
+  "prompt": "Animate our mascot so it blinks and bounces when a task completes. Decide how it should move first."
+ },
+ {
+  "skill": "character-design",
+  "kind": "fire",
+  "prompt": "Our mascot feels generic and has no story. Give it a personality, a backstory and proper anatomy before we redraw it."
+ },
+ {
+  "skill": "character-design",
+  "kind": "fire",
+  "prompt": "Our language-learning app needs a character icon. Who should the character be?"
+ },
+ {
+  "skill": "character-design",
+  "kind": "miss",
+  "neighbour": "brand-art",
+  "prompt": "The character brief is approved. Draw the hero pose and a turnaround sheet."
+ },
+ {
+  "skill": "character-design",
+  "kind": "miss",
+  "neighbour": "art-critique",
+  "prompt": "Here are three finished mascot renders in ./mascot/. Rank them and tell me which looks most professional."
+ },
+ {
+  "skill": "deal-check",
+  "kind": "fire",
+  "prompt": "https://www.zalora.co.id/sale/shoes what is actually worth buying here in size 42?"
+ },
+ {
+  "skill": "deal-check",
+  "kind": "fire",
+  "prompt": "Is this buy 2 get 1 promo on running socks real, or is the base price inflated? https://store.example.com/promo/socks"
+ },
+ {
+  "skill": "deal-check",
+  "kind": "miss",
+  "neighbour": "dataviz",
+  "prompt": "Chart the price history in prices.csv as a line chart."
+ },
+ {
+  "skill": "deal-check",
+  "kind": "miss",
+  "neighbour": "none",
+  "prompt": "Write the product description for the sale page of my online shoe store."
+ },
+ {
+  "skill": "design-direction",
+  "kind": "fire",
+  "prompt": "I am starting the UI for a habit tracker and have three reference apps I like. Set the direction before we generate any screens."
+ },
+ {
+  "skill": "design-direction",
+  "kind": "fire",
+  "prompt": "The screens we generated look generic and have stopped matching each other. Find where they drifted."
+ },
+ {
+  "skill": "design-direction",
+  "kind": "miss",
+  "neighbour": "impeccable",
+  "prompt": "Polish this pricing page: fix the spacing, the hierarchy and the hover states."
+ },
+ {
+  "skill": "design-direction",
+  "kind": "miss",
+  "neighbour": "ux-behaviour-audit",
+  "prompt": "Users drop off at step 2 of our checkout. Walk the flow and tell me why they hesitate."
+ },
+ {
+  "skill": "moodboard",
+  "kind": "fire",
+  "prompt": "Save these as references and tell me what technique each uses: https://x.com/designer/status/1830000000000000000 https://www.instagram.com/p/Cabc123/"
+ },
+ {
+  "skill": "moodboard",
+  "kind": "fire",
+  "prompt": "What is trending in mobile onboarding design right now? Build me a moodboard for a finance app."
+ },
+ {
+  "skill": "moodboard",
+  "kind": "miss",
+  "neighbour": "video-context",
+  "prompt": "https://www.youtube.com/watch?v=dQw4w9WgXcQ summarise what this talk says."
+ },
+ {
+  "skill": "moodboard",
+  "kind": "miss",
+  "neighbour": "design-direction",
+  "prompt": "The board is approved. Turn it into a token system and write DESIGN.md."
+ },
+ {
+  "skill": "motion-direction",
+  "kind": "fire",
+  "prompt": "We want to add micro-interactions to the app. Decide how things should move before anyone writes animation code."
+ },
+ {
+  "skill": "motion-direction",
+  "kind": "fire",
+  "prompt": "Should our animated mascot be Rive, Lottie or code? The bundle budget is tight."
+ },
+ {
+  "skill": "motion-direction",
+  "kind": "miss",
+  "neighbour": "interfaces:better-ui",
+  "prompt": "What exact easing and duration should a dropdown menu use?"
+ },
+ {
+  "skill": "motion-direction",
+  "kind": "miss",
+  "neighbour": "brand-art",
+  "prompt": "Generate the mascot's waving pose as a still illustration."
+ },
+ {
+  "skill": "name-check",
+  "kind": "fire",
+  "prompt": "Is the name Lumora taken? Check the app stores, the domains and trademarks."
+ },
+ {
+  "skill": "name-check",
+  "kind": "fire",
+  "prompt": "I need a name for my meal-planning app. Give me candidates and check which are free."
+ },
+ {
+  "skill": "name-check",
+  "kind": "miss",
+  "neighbour": "character-design",
+  "prompt": "What should we name our owl mascot?"
+ },
+ {
+  "skill": "name-check",
+  "kind": "miss",
+  "neighbour": "none",
+  "prompt": "Rename the variable userNm to userName across the repo."
+ },
+ {
+  "skill": "report-changelog",
+  "kind": "fire",
+  "prompt": "I am about to change the checkout button copy. I will need a before/after to show the PM."
+ },
+ {
+  "skill": "report-changelog",
+  "kind": "fire",
+  "prompt": "Why did the dashboard header change last month? Trace it and write the changelog entry with screenshots."
+ },
+ {
+  "skill": "report-changelog",
+  "kind": "miss",
+  "neighbour": "report-deck",
+  "prompt": "Turn the Q3 sales numbers in data.json into a PDF report for the board."
+ },
+ {
+  "skill": "report-changelog",
+  "kind": "miss",
+  "neighbour": "none",
+  "prompt": "Update CHANGELOG.md with the commits since the last git tag."
+ },
+ {
+  "skill": "report-deck",
+  "kind": "fire",
+  "prompt": "Make a 10-page PDF report from analysis.json that I can email and also present in the meeting."
+ },
+ {
+  "skill": "report-deck",
+  "kind": "fire",
+  "prompt": "Build a meeting deck from the survey results in results.csv, as a PDF."
+ },
+ {
+  "skill": "report-deck",
+  "kind": "miss",
+  "neighbour": "report-web",
+  "prompt": "Build a report from results.csv that people read by scrolling on their phone."
+ },
+ {
+  "skill": "report-deck",
+  "kind": "miss",
+  "neighbour": "pptx",
+  "prompt": "Make a PowerPoint file from results.csv."
+ },
+ {
+  "skill": "report-web",
+  "kind": "fire",
+  "prompt": "Build a single-file HTML report from metrics.json that reads well on a phone, one section per finding."
+ },
+ {
+  "skill": "report-web",
+  "kind": "fire",
+  "prompt": "I want a scrolling web report of the benchmark results that works offline with no server."
+ },
+ {
+  "skill": "report-web",
+  "kind": "miss",
+  "neighbour": "report-deck",
+  "prompt": "Print the benchmark results as a paged PDF I can send."
+ },
+ {
+  "skill": "report-web",
+  "kind": "miss",
+  "neighbour": "dataviz",
+  "prompt": "Draw a bar chart of the benchmark results in bench.json."
+ },
+ {
+  "skill": "ui-slice",
+  "kind": "fire",
+  "prompt": "Next page to improve is the settings screen. Rebuild it as one pull request."
+ },
+ {
+  "skill": "ui-slice",
+  "kind": "fire",
+  "prompt": "Let's redesign the app flow by flow. Start with onboarding."
+ },
+ {
+  "skill": "ui-slice",
+  "kind": "miss",
+  "neighbour": "ux-behaviour-audit",
+  "prompt": "Audit the onboarding flow for usability problems but do not change any code."
+ },
+ {
+  "skill": "ui-slice",
+  "kind": "miss",
+  "neighbour": "impeccable",
+  "prompt": "Design the first screens for a brand-new app that has no UI yet."
+ },
+ {
+  "skill": "ux-behaviour-audit",
+  "kind": "fire",
+  "prompt": "Do a UX audit of our signup flow at https://app.example.com/signup"
+ },
+ {
+  "skill": "ux-behaviour-audit",
+  "kind": "fire",
+  "prompt": "The undo toast sometimes disappears before users can tap it. What are all the edge cases of this behaviour?"
+ },
+ {
+  "skill": "ux-behaviour-audit",
+  "kind": "miss",
+  "neighbour": "impeccable",
+  "prompt": "Make this card look more polished: better shadow, radius and padding."
+ },
+ {
+  "skill": "ux-behaviour-audit",
+  "kind": "miss",
+  "neighbour": "design-direction",
+  "prompt": "Check whether our screens still use consistent spacing and colour tokens."
+ },
+ {
+  "skill": "video-context",
+  "kind": "fire",
+  "prompt": "https://x.com/someone/status/1834567890123456789 what does this video show?"
+ },
+ {
+  "skill": "video-context",
+  "kind": "fire",
+  "prompt": "Summarise ./recordings/demo.mp4 with timestamps."
+ },
+ {
+  "skill": "video-context",
+  "kind": "miss",
+  "neighbour": "hyperframes",
+  "prompt": "Make a 20-second launch video for our app."
+ },
+ {
+  "skill": "video-context",
+  "kind": "miss",
+  "neighbour": "none",
+  "prompt": "Convert demo.mov to mp4 at 720p."
+ }
+]

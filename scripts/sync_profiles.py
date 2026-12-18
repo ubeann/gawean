@@ -3,7 +3,7 @@
 
 A profile is a Claude config dir: ~/.claude (the default) and every ~/.claude-*
 dir, which T3 Code launches through CLAUDE_CONFIG_DIR. Each run first writes this
-machine's T3 Code aliases, then does five steps in every profile:
+machine's T3 Code aliases, then does these steps in every profile:
 
   t3        add the aliases ~/.config/skills/machine.json picks from profile/t3-aliases.json
             to T3 Code, and create their profile dirs; write the MCP servers in
@@ -12,8 +12,10 @@ machine's T3 Code aliases, then does five steps in every profile:
             uninstall plugins and remove marketplaces the repo dropped
   mcp       add the servers in profile/mcp.json at user scope (`${VAR}` reads the env)
   settings  merge profile/settings.json into <profile>/settings.json
-  skills    symlink global skills and those in profile/skill-sources.txt into
-            <profile>/skills, project skills into the checkout projects.txt names
+  skills    symlink the skills in plugins/*/skills/ and those in profile/skill-sources.txt
+            into <profile>/skills, and each skill in project-skills/ into the checkout
+            projects.txt names. A plugin of this repo that profile/settings.json enables
+            (studio@gawean) is installed by the plugins step, so its skills are not linked
   files     symlink everything under profile/home/ into the same path in <profile>
 
 What a run adds is recorded in <profile>/.skills-sync.json, so removing an entry
@@ -295,11 +297,20 @@ def sync_settings(profile, repo, state):
 
 # ---- symlinks --------------------------------------------------------------
 
-def link(profile, src, dst, label):
-    """Point dst at src. Replaces an old link or an identical copy, never a different file."""
+def link(profile, repo, src, dst, label):
+    """Point dst at src. Replaces a link of this repo's, a dead link or an identical copy.
+
+    A link that works and leads outside repo belongs to another checkout or to the
+    user, and a different file is the user's: both are left alone with a warning.
+    """
     if dst.is_symlink():
         if os.readlink(dst) == str(src):
             return True
+        target = os.path.realpath(dst)
+        if os.path.exists(target) and not Path(target).is_relative_to(os.path.realpath(repo)):
+            warn(profile, f"{dst} links to {os.readlink(dst)}, outside {repo}; left alone. "
+                          f"Remove it to link {src}")
+            return False
     elif dst.exists():
         if dst.is_dir() and src.is_dir():
             same = same_tree(dst, src)
@@ -365,9 +376,22 @@ def outside_skills(repo):
     return found, excluded
 
 
+def installed_plugins(repo):
+    """This repo's plugins that profile/settings.json enables, as folder names under plugins/.
+
+    Claude Code installs those from the marketplace, under <plugin>:<skill> names. Linking
+    their skills as well would list every one of them twice.
+    """
+    market = read_json(repo / ".claude-plugin/marketplace.json", {}).get("name")
+    enabled = read_json(repo / "profile/settings.json", {}).get("enabledPlugins", {})
+    return {key.rsplit("@", 1)[0] for key, on in enabled.items() if on and key.endswith(f"@{market}")}
+
+
 def wanted_skills(repo):
-    """Skill name -> source folder for every global skill, plus the excluded names."""
-    wanted = {p.parent.name: repo / p.parent.name for p in repo.glob("*/SKILL.md") if not skill_project(p)}
+    """Skill name -> source folder for every skill to link, plus the excluded names."""
+    installed = installed_plugins(repo)
+    wanted = {p.parent.name: p.parent for p in repo.glob("plugins/*/skills/*/SKILL.md")
+              if p.parents[2].name not in installed}
     outside, excluded = outside_skills(repo)
     for name, src in outside.items():
         if name not in excluded and src.parent != repo:
@@ -383,7 +407,7 @@ def sync_skills(profile, repo, state):
         dst = skills_dir / name
         if not dst.is_symlink() and dst.resolve() == src:
             continue  # the source lives in this profile; nothing to link
-        if link(profile, src, dst, f"skill {name}"):
+        if link(profile, repo, src, dst, f"skill {name}"):
             managed.append(name)
     if skills_dir.is_dir():
         for entry in skills_dir.iterdir():
@@ -404,16 +428,14 @@ def sync_project_skills(repo):
         if line.strip() and not line.startswith("#"):
             name, checkout = line.split(None, 1)
             projects[name] = Path(checkout.strip()).expanduser()
-    for skill_md in sorted(repo.glob("*/SKILL.md")):
+    for skill_md in sorted(repo.glob("project-skills/*/SKILL.md")):
         project = skill_project(skill_md)
-        if not project:
-            continue
         checkout = projects.get(project)
         if not checkout or not checkout.is_dir():
             warn(None, f"{skill_md.parent.name}: project {project!r} has no checkout in projects.txt")
             continue
         name = skill_md.parent.name
-        link(checkout, repo / name, checkout / ".claude/skills" / name, f"project skill {name}")
+        link(checkout, repo, skill_md.parent, checkout / ".claude/skills" / name, f"project skill {name}")
 
 
 def sync_files(profile, repo, state):
@@ -422,7 +444,7 @@ def sync_files(profile, repo, state):
     for rel in state.get("files", []):
         if rel not in wanted:
             unlink_if_ours(profile, profile / rel, repo, rel)
-    state["files"] = [rel for rel in wanted if link(profile, home / rel, profile / rel, rel)]
+    state["files"] = [rel for rel in wanted if link(profile, repo, home / rel, profile / rel, rel)]
 
 
 # ---- t3 aliases ------------------------------------------------------------
@@ -652,7 +674,7 @@ def main():
         if "skills" in steps:
             sync_project_skills(repo)
         if not args.dry_run:
-            link(Path("bin"), repo / "scripts/sync_profiles.py", BIN_LINK, str(BIN_LINK))
+            link(Path("bin"), repo, repo / "scripts/sync_profiles.py", BIN_LINK, str(BIN_LINK))
     return 1 if warnings else 0
 
 

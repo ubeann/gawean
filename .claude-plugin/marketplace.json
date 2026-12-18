@@ -1,0 +1,19 @@
+{
+  "name": "gawean",
+  "owner": { "name": "ubeann" },
+  "metadata": {
+    "description": "Skills for design, brand art, motion and reports, each a workflow whose steps end on a check."
+  },
+  "plugins": [
+    {
+      "name": "studio",
+      "source": "./plugins/studio",
+      "description": "Design direction, moodboards, mascots and brand art, art critique, motion, UX audits and page-by-page UI rebuilds, with the scripts that measure them."
+    },
+    {
+      "name": "report",
+      "source": "./plugins/report",
+      "description": "Data reports as a PDF deck or one offline web page, and before/after changelogs of an app change, each gated by a render check."
+    }
+  ]
+}

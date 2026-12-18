@@ -1,0 +1,7 @@
+# The scripts run on a stock python3, so nothing newer than 3.9 syntax.
+target-version = "py39"
+line-length = 140
+
+[lint]
+# Errors and likely bugs only. Style is not gated.
+select = ["E4", "E7", "E9", "F", "B", "W6"]
