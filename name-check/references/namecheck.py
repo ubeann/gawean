@@ -74,7 +74,8 @@ def play_store(name, country):
         listed = len(set(re.findall(r"/store/apps/details\?id=([\w.]+)", body)))
         if listed:  # the page changed its markup: say so, never report it clear
             return {"status": "not checked", "why": f"{listed} apps listed, titles unreadable"}
-        return {"status": "clear", "scanned": 0, "hits": []}
+        # A consent or captcha page answers 200 too: no app read is no result
+        return {"status": "not checked", "why": "page lists no apps"}
     hits = [t for t in titles if as_word(name, t)]
     return {"status": "taken" if hits else "clear", "scanned": len(titles), "hits": hits}
 
@@ -85,7 +86,7 @@ def domain(fqdn):
         try:
             d = json.loads(body)
         except ValueError:
-            return {"status": "taken", "detail": "registered"}
+            return {"status": "not checked", "why": "RDAP answer is not JSON"}
         dates = {e.get("eventAction"): (e.get("eventDate") or "")[:10] for e in d.get("events", [])}
         registrar = ""
         for e in d.get("entities", []):
