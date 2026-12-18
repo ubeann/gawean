@@ -76,7 +76,7 @@ Put the first screen built and the latest screen side by side in one image and l
 
 Render the result in chat as one table per screen (metric, budget, found, status), then the findings, each with element, value, nearest token and fix.
 
-End with the **next-thread brief**, in chat and ready to paste into a new thread: the next job and the skill for it (more screens with `impeccable`, motion with `motion-direction`, art with `brand-art`), the files that hold what was decided (`PRODUCT.md`, `DESIGN.md`, the round galleries), and each finding or decision still open. Give it too when the owner turns to a job for another skill, before starting that job. The next job starts from the brief in a new thread, which reads the files and none of this conversation.
+End with the **next-thread brief**, in chat and ready to paste into a new thread: the next job and the skill for it (more screens with `impeccable`, an existing app rebuilt page by page with `ui-slice`, motion with `motion-direction`, art with `brand-art`), the files that hold what was decided (`PRODUCT.md`, `DESIGN.md`, the round galleries), and each finding or decision still open. Give it too when the owner turns to a job for another skill, before starting that job. The next job starts from the brief in a new thread, which reads the files and none of this conversation.
 
 Done when every count is within budget or each excess is a finding with its element and fix, each screen's word count has a budget from a measured reference or is reported as unbudgeted, the side-by-side image has been looked at, and the next-thread brief is in chat.
 
