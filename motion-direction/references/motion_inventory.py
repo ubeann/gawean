@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List every piece of motion in a codebase and check it against the motion tokens.
+r"""List every piece of motion in a codebase and check it against the motion tokens.
 
     python3 motion_inventory.py <src-dir> [<src-dir> ...] [--tokens app.css] [--json out.json] [--strict]
     python3 motion_inventory.py Sources --tokens Sources/App/Design.swift [--guard 'Motion\.reduced']
@@ -7,9 +7,11 @@
 Scans .css .scss .svelte .vue .astro .html .js .jsx .ts .tsx and .swift (skipping node_modules,
 build output and test files) for:
 
-  durations   CSS times on transition/animation/duration/delay lines, JS `duration:`/`delay:`,
+  durations   CSS times on transition/animation/duration/delay lines, JS `duration:`/`delay:`
+              (seconds in a file that imports GSAP or Motion, else milliseconds),
               Tailwind `duration-*`/`delay-*` classes
-  easings     cubic-bezier(), linear(), steps(), keyword easings, Tailwind `ease-*` classes
+  easings     cubic-bezier(), linear(), steps(), keyword easings, JS `ease:`/`easing:` strings,
+              Tailwind `ease-*` classes
   token refs  var(--duration-*), var(--delay-*), var(--easing-*), var(--ease-*), var(--motion-*)
   libraries   imports of motion runtimes (gsap, motion, rive, lottie, svelte/motion, ...)
   flags       `transition: all`, ease-in on an entrance, layout properties in a transition,
@@ -45,11 +47,12 @@ TOKEN_REF = re.compile(r"var\(\s*--([\w-]*(?:duration|delay|stagger|easing|ease|
 CSS_MOTION_LINE = re.compile(r"(transition|animation|duration|delay)", re.I)
 CSS_TIME = re.compile(r"(?<![\w.-])(\d*\.?\d+)(ms|s)\b")
 JS_TIME = re.compile(r"\b(duration|delay)\s*:\s*(\d*\.?\d+)\b")
+JS_EASE = re.compile(r"""\b(?:ease|easing)\s*[:=]\s*['"]([^'"(]+)['"]""")  # function forms are BEZIER, LINEAR_FN, STEPS
 TW_TIME = re.compile(r"(?<![\w-])(duration|delay)-(\d+)\b")
 BEZIER = re.compile(r"cubic-bezier\([^)]*\)")
 LINEAR_FN = re.compile(r"linear\([^)]{8,}\)")
 STEPS = re.compile(r"steps\([^)]*\)")
-KEYWORD_EASE = re.compile(r"(?<![\w-])(ease-in-out|ease-in|ease-out|ease)(?![\w-])")
+KEYWORD_EASE = re.compile(r"(?<![\w-])(ease-in-out|ease-in|ease-out|ease)(?![\w-])(?!\s*[:=])")  # a key such as `ease:` is no easing
 TW_EASE = re.compile(r"(?<![\w-])ease-(linear|in|out|in-out)(?![\w-])")
 SVELTE_EASE = re.compile(r"\b(linear|(?:back|bounce|circ|cubic|elastic|expo|quad|quart|quint|sine)(?:In|Out|InOut))\b")
 KEYFRAMES = re.compile(r"@keyframes\s+([\w-]+)")
@@ -228,9 +231,11 @@ def scan(roots, token_files, guard=None):
                 files_with_motion.add(str(f))
                 if lib in JS_MOTION_LIBS:
                     js_motion_files.add(str(f))
-        if f.suffix == ".svelte" and SVELTE_DIRECTIVE.search(text):
+        svelte = f.suffix == ".svelte"
+        if svelte and SVELTE_DIRECTIVE.search(text):
             js_motion_files.add(str(f))
             files_with_motion.add(str(f))
+        js_unit = "s" if LIBS["gsap"].search(text) or LIBS["motion"].search(text) else "ms"  # GSAP and Motion take seconds
         cont = False
         for n, raw in enumerate(text.splitlines(), 1):
             where = f"{f}:{n}"
@@ -238,7 +243,7 @@ def scan(roots, token_files, guard=None):
             if re.match(r"\s*(\*|//|/\*)", line):
                 continue
             in_decl = cont
-            if re.search(r"(transition|animation)\s*:", line):
+            if re.search(r"(transition|animation)\s*:", line) and not (svelte and SVELTE_DIRECTIVE.search(line)):
                 in_decl = True
             cont = in_decl and ";" not in line and not line.rstrip().endswith(("{", "}"))
             for name in TOKEN_REF.findall(line):
@@ -254,7 +259,7 @@ def scan(roots, token_files, guard=None):
             if in_decl or (CSS_MOTION_LINE.search(stripped) and (is_css or "style" in stripped or ":" in stripped)):
                 found += [to_ms(v, u) for v, u in CSS_TIME.findall(stripped)]
             if not is_css and not in_decl:
-                found += [round(float(v)) for _, v in JS_TIME.findall(stripped)]
+                found += [to_ms(v, js_unit) for _, v in JS_TIME.findall(stripped)]
                 found += [int(v) for _, v in TW_TIME.findall(stripped)]
             for ms in (m for m in found if m > 1):  # 0.01ms is the reduced-motion idiom
                 rows["durations"].append({"ms": ms, "at": where, "token": tok_dur.get(ms)})
@@ -263,7 +268,8 @@ def scan(roots, token_files, guard=None):
             if in_decl or (is_css and CSS_MOTION_LINE.search(stripped)) or re.search(r"(easing|ease)\s*[:=]", stripped):
                 eases += KEYWORD_EASE.findall(stripped)
             if not is_css and not in_decl:
-                eases += ["tw:ease-" + e for e in TW_EASE.findall(stripped)]
+                eases += [e for e in JS_EASE.findall(stripped) if not KEYWORD_EASE.fullmatch(e)]  # 'power2.out', 'easeOut'
+                eases += ["tw:ease-" + e for e in TW_EASE.findall(JS_EASE.sub("", stripped))]
                 if "svelte/easing" in text:
                     eases += SVELTE_EASE.findall(stripped)
             for e in eases:
@@ -336,6 +342,9 @@ def main():
     ap.add_argument("--strict", action="store_true", help="exit 1 when an off-scale literal exists")
     ap.add_argument("--guard", help="regex for the project's own reduced-motion check, e.g. 'Motion\\.reduced'")
     a = ap.parse_args()
+    for root in a.roots:
+        if not Path(root).exists():
+            sys.exit(f"motion_inventory.py: {root} does not exist")
     rows = scan(a.roots, a.tokens, re.compile(a.guard) if a.guard else None)
     report(rows, bool(a.tokens))
     if a.json:
