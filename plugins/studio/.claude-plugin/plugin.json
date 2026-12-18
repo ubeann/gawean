@@ -1,0 +1,9 @@
+{
+  "name": "studio",
+  "description": "Design direction, moodboards, mascots and brand art, art critique, motion, UX audits and page-by-page UI rebuilds, with the scripts that measure them.",
+  "author": { "name": "ubeann" },
+  "homepage": "https://github.com/ubeann/gawean",
+  "repository": "https://github.com/ubeann/gawean",
+  "license": "MIT",
+  "keywords": ["design", "illustration", "mascot", "motion", "ux", "moodboard"]
+}

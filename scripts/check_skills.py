@@ -4,7 +4,9 @@
 The frontmatter name matches the folder and no two skills share one, the description
 is present, every references/ path mentioned exists, and no file names an install path
 such as ~/.claude/skills/. A plugin skill has no `project:` key; a project skill has one
-that projects.txt lists. Also checks that the shared profile/*.json files parse."""
+that projects.txt lists. Every folder in plugins/ has a plugin.json named after it and
+an entry in .claude-plugin/marketplace.json. Also checks that the shared profile/*.json
+files parse."""
 import json
 import re
 import sys
@@ -55,6 +57,26 @@ for skill in skills:
     for path in sorted(folder.rglob("*")):
         if path.suffix in TEXT and ".claude/skills/" in path.read_text():
             errors.append(f"{path.relative_to(ROOT)}: names an install path; write <skill-dir> or resolve from the script's own folder")
+
+# Every plugin folder has a manifest named after it, and the marketplace lists it by that path.
+try:
+    market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+    listed = {p.get("name"): p.get("source") for p in market.get("plugins", [])}
+except (FileNotFoundError, json.JSONDecodeError) as e:
+    errors.append(f".claude-plugin/marketplace.json: {e}")
+    listed = {}
+for folder in sorted(p for p in (ROOT / "plugins").iterdir() if p.is_dir()):
+    try:
+        name = json.loads((folder / ".claude-plugin/plugin.json").read_text()).get("name")
+    except (FileNotFoundError, json.JSONDecodeError) as e:
+        errors.append(f"plugins/{folder.name}/.claude-plugin/plugin.json: {e}")
+        continue
+    if name != folder.name:
+        errors.append(f"plugins/{folder.name}: plugin.json names it {name!r}")
+    if listed.get(folder.name) != f"./plugins/{folder.name}":
+        errors.append(f"plugins/{folder.name}: marketplace.json does not list it with source ./plugins/{folder.name}")
+for name in sorted(set(listed) - {p.name for p in (ROOT / "plugins").iterdir()}):
+    errors.append(f".claude-plugin/marketplace.json: plugin {name!r} has no folder in plugins/")
 
 for config in sorted(ROOT.glob("profile/*.json")):
     try:

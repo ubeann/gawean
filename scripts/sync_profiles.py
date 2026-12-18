@@ -14,7 +14,8 @@ machine's T3 Code aliases, then does these steps in every profile:
   settings  merge profile/settings.json into <profile>/settings.json
   skills    symlink the skills in plugins/*/skills/ and those in profile/skill-sources.txt
             into <profile>/skills, and each skill in project-skills/ into the checkout
-            projects.txt names
+            projects.txt names. A plugin of this repo that profile/settings.json enables
+            (studio@gawean) is installed by the plugins step, so its skills are not linked
   files     symlink everything under profile/home/ into the same path in <profile>
 
 What a run adds is recorded in <profile>/.skills-sync.json, so removing an entry
@@ -375,9 +376,22 @@ def outside_skills(repo):
     return found, excluded
 
 
+def installed_plugins(repo):
+    """This repo's plugins that profile/settings.json enables, as folder names under plugins/.
+
+    Claude Code installs those from the marketplace, under <plugin>:<skill> names. Linking
+    their skills as well would list every one of them twice.
+    """
+    market = read_json(repo / ".claude-plugin/marketplace.json", {}).get("name")
+    enabled = read_json(repo / "profile/settings.json", {}).get("enabledPlugins", {})
+    return {key.rsplit("@", 1)[0] for key, on in enabled.items() if on and key.endswith(f"@{market}")}
+
+
 def wanted_skills(repo):
-    """Skill name -> source folder for every global skill, plus the excluded names."""
-    wanted = {p.parent.name: p.parent for p in repo.glob("plugins/*/skills/*/SKILL.md")}
+    """Skill name -> source folder for every skill to link, plus the excluded names."""
+    installed = installed_plugins(repo)
+    wanted = {p.parent.name: p.parent for p in repo.glob("plugins/*/skills/*/SKILL.md")
+              if p.parents[2].name not in installed}
     outside, excluded = outside_skills(repo)
     for name, src in outside.items():
         if name not in excluded and src.parent != repo:

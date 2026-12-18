@@ -1,0 +1,9 @@
+{
+  "name": "report",
+  "description": "Data reports as a PDF deck or one offline web page, and before/after changelogs of an app change, each gated by a render check.",
+  "author": { "name": "ubeann" },
+  "homepage": "https://github.com/ubeann/gawean",
+  "repository": "https://github.com/ubeann/gawean",
+  "license": "MIT",
+  "keywords": ["report", "pdf", "deck", "changelog", "data"]
+}
