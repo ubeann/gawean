@@ -15,7 +15,7 @@ A model reads text and images, so a video becomes three **channels**: the post a
 sh <skill-dir>/references/extract.sh <url-or-file>
 ```
 
-It prints the bundle path (default `/tmp/video-context/<slug>/`). Defaults: one frame every 3 s, at most 60 frames with the interval stretched to fit, download capped at 1080p. Knobs are documented at the top of the script: `INTERVAL`, `MAX_FRAMES`, `MAX_HEIGHT`, `FORCE_TRANSCRIBE`, `WHISPER_MODEL`, `SUB_LANGS`. Exit code 2 names a missing tool; install it from `references/setup.md` and rerun.
+It prints the bundle path (default `/tmp/video-context/<slug>/`). Defaults: one frame every 3 s, at most 60 frames with the interval stretched to fit, download capped at 1080p. Knobs are documented at the top of the script: `INTERVAL`, `MAX_FRAMES`, `MAX_HEIGHT`, `FORCE_TRANSCRIBE`, `WHISPER_MODEL`, `SUB_LANGS`. Exit code 2 names a missing tool, which `references/setup.md` installs before a rerun, or an input that is not a video.
 
 Done when `README.md` in the bundle lists every channel as present, absent, empty, or skipped.
 

@@ -60,8 +60,16 @@ if [ "$is_url" = 1 ]; then
       fetch
     fi
   fi
-  clip=$(ls "$out"/clip.* 2>/dev/null | grep -Ev '\.(srt|vtt|json)$' | head -1)
-  srt=$(ls "$out"/clip.*.srt 2>/dev/null | head -1 || true)
+  clip='' srt=''
+  for f in "$out"/clip.*; do
+    if [ -f "$f" ]; then
+      case "$f" in
+        *.srt) srt=${srt:-$f} ;;
+        *.vtt|*.json) ;;
+        *) clip=${clip:-$f} ;;
+      esac
+    fi
+  done
   if [ -n "${srt:-}" ]; then
     # srt -> "[m:ss] text", one cue per line, duplicates from auto-captions collapsed
     awk '
@@ -79,7 +87,10 @@ fi
 [ -n "${clip:-}" ] || { echo "download produced no video file" >&2; exit 1; }
 
 # 2. Probe --------------------------------------------------------------------
-duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$clip" | cut -d. -f1)
+duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$clip" 2>/dev/null | cut -d. -f1)
+case "$duration" in
+  ''|*[!0-9]*) echo "not a video: ffprobe reads no duration in $clip" >&2; exit 2 ;;
+esac
 has_audio=$(ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 "$clip" | head -1)
 audio="no audio stream"
 speech=0
@@ -123,22 +134,22 @@ elif [ "$speech" = 1 ]; then
 fi
 
 # 4. Frames -------------------------------------------------------------------
-interval=$INTERVAL
-if [ "$duration" -gt 0 ] && [ $((duration / interval)) -gt "$MAX_FRAMES" ]; then
-  interval=$(( (duration + MAX_FRAMES - 1) / MAX_FRAMES ))
-fi
+# INTERVAL may be a fraction (0.5), and sh arithmetic is integers only, so awk does the sums.
+interval=$(awk -v d="$duration" -v i="$INTERVAL" -v m="$MAX_FRAMES" 'BEGIN { if (d / i > m) i = d / m; print i }')
+sampled=$(awk -v d="$duration" -v i="$interval" 'BEGIN { print int(d / i) + 1 }')
 note "sampling one frame every ${interval}s, dropping near-duplicates"
 log=$(ffmpeg -v info -i "$clip" \
   -vf "fps=1/$interval,mpdecimate=hi=768:lo=320:frac=0.5,scale='min($FRAME_WIDTH,iw)':-2,showinfo" \
-  -fps_mode vfr -y "$out/frames/%03d.png" 2>&1 | grep -o 'pts_time:[0-9.]*' | cut -d: -f2 | cut -d. -f1)
+  -fps_mode vfr -y "$out/frames/%03d.png" 2>&1 | grep -o 'pts_time:[0-9.]*' | cut -d: -f2)
 i=0
 for t in $log; do
   i=$((i + 1))
   f=$(printf '%s/frames/%03d.png' "$out" "$i")
-  [ -f "$f" ] && mv "$f" "$(printf '%s/frames/%03d_%ds.png' "$out" "$i" "$t")"
+  # 3 stays 3 and 0.5 stays 0.5: at a fractional interval the whole second names several frames
+  t=$(awk -v t="$t" 'BEGIN { s = sprintf("%.2f", t); sub(/\.?0+$/, "", s); print s }')
+  [ -f "$f" ] && mv "$f" "$(printf '%s/frames/%03d_%ss.png' "$out" "$i" "$t")"
 done
-kept=$(ls "$out/frames" | wc -l | tr -d ' ')
-sampled=$(( duration / interval + 1 ))
+kept=$(find "$out/frames" -type f | wc -l | tr -d ' ')
 
 # 5. README -------------------------------------------------------------------
 title=$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get("title") or d.get("source",""))' "$out/meta.json" 2>/dev/null || true)
