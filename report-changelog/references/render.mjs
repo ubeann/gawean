@@ -65,7 +65,9 @@ need(TYPES.includes(entry.type), `type must be one of ${TYPES.join(', ')}`);
 need(langs.length, 'langs is empty');
 need(entry.sections?.length, 'sections is empty');
 for (const lang of langs) {
-  need(entry.head?.[lang]?.title, `head.${lang}.title is missing`);
+  const t = entry.head?.[lang]?.title;
+  need(t, `head.${lang}.title is missing`);
+  need(!t || typeof t === 'string' || (t.old && t.new), `head.${lang}.title is a rename, so it needs both old and new`);
   (entry.sections ?? []).forEach((s, i) => need(s.text?.[lang]?.title, `sections[${i}].text.${lang}.title is missing`));
 }
 (entry.sections ?? []).forEach((s, i) => {
@@ -77,7 +79,15 @@ for (const lang of langs) {
 (entry.context?.evidence ?? []).forEach((e, i) => need(e.file && existsSync(join(entryDir, e.file)), `context.evidence[${i}]: ${e.file} does not exist`));
 if (errors.length) fail(errors);
 
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Gate 2: every value the report prints from the entry is text, so nothing broken reaches the reader. A missing
+// optional field prints nothing; a list or an object where text belongs is an error in changelog.json.
+const asText = (s) => {
+  if (s == null || typeof s === 'string' || typeof s === 'number') return String(s ?? '');
+  const msg = `changelog.json holds ${JSON.stringify(s).slice(0, 80)} where text belongs`;
+  if (!errors.includes(msg)) errors.push(msg);
+  return '';
+};
+const esc = (s) => asText(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // Inline markup: **bold** for the app's own labels, `code` for identifiers.
 const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
 const titleHtml = (t) => typeof t === 'string' ? md(t) : `<span class="old">${esc(t.old)}</span><span class="arrow">→</span>${esc(t.new)}`;
@@ -299,7 +309,10 @@ async function launch() {
 
 function fail(msgs) { console.error(msgs.map((m) => `✗ ${m}`).join('\n')); process.exit(1); }
 
-writeFileSync(join(entryDir, 'README.md'), readme());
+const record = readme();
+const screens = Object.fromEntries(langs.map((lang) => [lang, html(lang, 'album')]));
+if (errors.length) fail(errors);
+writeFileSync(join(entryDir, 'README.md'), record);
 const browser = await launch();
 const warnings = [];
 const written = [join(entryDir, 'README.md')];
@@ -308,10 +321,7 @@ for (const lang of langs) {
   const dir = join(entryDir, 'out', lang);
   mkdirSync(join(dir, 'album'), { recursive: true });
   const base = `${entry.slug}-${lang}`;
-  const screen = html(lang, 'album');
-  // Gate 2: nothing broken reaches the reader.
-  const content = screen.replace(/<style>[\s\S]*?<\/style>/g, '');
-  for (const bad of ['undefined', 'NaN', '[object Object]']) if (content.includes(bad)) errors.push(`${lang}: the report contains "${bad}"`);
+  const screen = screens[lang];
   writeFileSync(join(dir, `${base}.html`), screen);
   const page = await browser.newPage({ viewport: { width: WIDTH, height: 900 }, deviceScaleFactor: 1.5 });
   await page.goto(pathToFileURL(join(dir, `${base}.html`)).href, { waitUntil: 'load' });
