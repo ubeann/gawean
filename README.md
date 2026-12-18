@@ -1,51 +1,69 @@
 <p align="center"><img src="assets/banner.png" alt="The skills cast around a giant open toolbox: one ink-navy character in a costume for each skill"></p>
 
-# skills
+# gawean
 
-My personal Claude Code skills: workflows distilled from real projects, written for the agent rather than for me. Each skill is one folder with a `SKILL.md` and the reference files it points at.
+Claude Code skills for design, brand art, motion and reports: workflows distilled from real projects and written for the agent. Each skill is a `SKILL.md` whose steps end on a check, with the scripts and reference files it points at. *Gawean* is Javanese for work.
 
-Global skills are symlinked into every Claude profile (`~/.claude` and each `~/.claude-*` dir that T3 Code launches through `CLAUDE_CONFIG_DIR`) so Claude Code picks them up in every project. A skill with `project: <name>` in its frontmatter is symlinked into that repository's `.claude/skills/` instead, so it only triggers there; `projects.txt` maps the name to the checkout.
+They ship as two plugins in one marketplace. `studio` holds the design, art, motion and UX skills and the tools they call. `report` holds the three report skills.
 
-The rest of the shared setup lives in `profile/` and is synced the same way: plugins and their marketplaces, user MCP servers, hooks and permissions, and files like rules. Change it here, not in a profile, or the next sync puts it back. Written with Claude in [T3 Code](https://t3.gg).
+## Install
+
+```sh
+claude plugin marketplace add ubeann/gawean --sparse .claude-plugin plugins
+claude plugin install studio@gawean
+claude plugin install report@gawean
+```
+
+Inside Claude Code, `/plugin marketplace add ubeann/gawean` and `/plugin install studio@gawean` do the same. The `--sparse` form keeps this repository's art sources and README images out of the checkout; an installed plugin never holds them (both plugins together are under 1 MB).
+
+- A skill is listed as `<plugin>:<skill>`, such as `studio:brand-art`, and typed as `/studio:brand-art`. In a prompt its bare name is enough.
+- The scripts that read images need Pillow, and some need numpy. Run one with `uv run <script>` and [uv](https://docs.astral.sh/uv/) installs the pinned versions; `python3 <script>` uses what is installed.
+- `video-context` needs ffmpeg and yt-dlp. The report skills drive an installed Chrome through `playwright-core`. `deal-check` is built for Indonesian stores and for T3 Code with the Yab browser. Each `SKILL.md` names what it needs.
+
+The rest of this repository is my own setup: `project-skills/` (two skills that each work in one checkout of mine), `profile/` (shared Claude Code settings) and `scripts/sync_profiles.py`, which applies them to every Claude profile on my machines. [My own machine](#my-own-machine) covers it. Written with Claude in [T3 Code](https://t3.gg).
 
 ## Skills
 
 | Skill | Use it for |
 |:-:|---|
-| [<img src="assets/skills/report-deck.png" alt="" width="48">](report-deck/SKILL.md)<br>[report&#8209;deck](report-deck/SKILL.md) | A paged data report as a PDF to send and an offline HTML deck to present, from one set of fixed-size pages: JSON from a slow pass, headless Chrome, an overflow gate. |
-| [<img src="assets/skills/report-web.png" alt="" width="48">](report-web/SKILL.md)<br>[report&#8209;web](report-web/SKILL.md) | A scrolling data report as one offline HTML file for laptop, tablet or phone: one section per claim, a contents rail, hover values, a headless Chrome check. |
-| [report&#8209;changelog](report-changelog/SKILL.md) | A before/after report of a change to an app, filed as a changelog entry: screenshots captured before the first edit and after by one script, a PNG album for chat and a PDF of the same pages, and the context (background, reason, source, PIC, decisions, PR) kept for backtracking. |
-| [<img src="assets/skills/learn.png" alt="" width="48">](learn/SKILL.md)<br>[learn](learn/SKILL.md) | Answer a learning question from verified sources and file it as a note. Scoped to the [study](https://github.com/ubeann/study) repo. |
-| [<img src="assets/skills/video-context.png" alt="" width="48">](video-context/SKILL.md)<br>[video&#8209;context](video-context/SKILL.md) | Turn a video URL or file into a bundle an agent can read: post text, captions or whisper transcript, deduplicated frames, and a timestamped summary. |
-| [deal&#8209;check](deal-check/SKILL.md) | What is worth buying on a sale page, in a promo or across stores: promo terms read first, a shortlist in the buyer's size, an evidence card per pick (model year, stars, an independent review, price trend, popularity), photo cards in chat by price range, and a price log that turns each run into the next sale's history. |
-| [selfcare](selfcare/SKILL.md) | A personal-care journal that decides from evidence: a hair, skin or supplement concern becomes observations with a status and the tests that would settle them, each product gets an evidence card (ingredient list, active, study type, fit, conflicts) and a firm or provisional verdict, changes run one trial at a time, and reports, photos and labels go in a dated log. Scoped to the private selfcare repo. |
-| [name&#8209;check](name-check/SKILL.md) | A product or app name cleared in one pass: each candidate screened for meaning and sound in the market's languages, read against the App Store, the Play Store and the domains by a script, then against the home trademark office and WIPO in a browser, and reported as one table where every cell is a result or says why it was not checked. |
-| [<img src="assets/skills/ux-behaviour-audit.png" alt="" width="48">](ux-behaviour-audit/SKILL.md)<br>[ux&#8209;behaviour&#8209;audit](ux-behaviour-audit/SKILL.md) | Audit a UI by how users behave on it: walk one task or one bug's edge cases, six behaviour lenses, fixes weighed against the product's own philosophy, a junior-to-staff ladder, persuasion flags, case studies with video timestamps and desktop PRs, a checked report rendered in chat. Works on web, code and native apps. |
-| [<img src="assets/skills/design-direction.png" alt="" width="48">](design-direction/SKILL.md)<br>[design&#8209;direction](design-direction/SKILL.md) | Direction before UI is generated: a brief with the bet against the category's assumption, one job per reference, a DESIGN.md token system for app, website or desktop, and a drift count of type, spacing, colour and radius on the built screens, rendered or read from Swift code. |
-| [ui&#8209;slice](ui-slice/SKILL.md) | One page or flow of an existing app rebuilt as a slice, one thread and one pull request: the page's states shown with its parts named, units the owner sees one at a time, a gate on each (checks, before and after pictures, a width sweep, the drift count, fault tries), a cold review before it ships, and a record a script checks. |
-| [<img src="assets/skills/moodboard.png" alt="" width="48">](moodboard/SKILL.md)<br>[moodboard](moodboard/SKILL.md) | A local library of design references from X, Threads, Instagram, YouTube or any site: each broken into its technique, a trend count across authors, and project boards where every reference has one job. |
-| [character&#8209;design](character-design/SKILL.md) | A mascot's character decided before it is drawn: a brief with its role, personality as behaviours, moments, voice, a form checked against the category, story, body mechanic, anatomy in numbers and signature, and an anatomy the owner picks from numbered sketch rounds. |
-| [<img src="assets/skills/brand-art.png" alt="" width="48">](brand-art/SKILL.md)<br>[brand&#8209;art](brand-art/SKILL.md) | Mascots, illustration sets, scene art and app icons that keep one identity: an art bible, the owner's seed, an identity pack with a hero and turnaround, one change per call through Recraft, ElevenLabs or Higgsfield, file cleanup, and a drift score against the hero. |
-| [<img src="assets/skills/motion-direction.png" alt="" width="48">](motion-direction/SKILL.md)<br>[motion&#8209;direction](motion-direction/SKILL.md) | How a product moves, decided before it is built: a motion brief with one focal moment, duration and easing tokens, one runtime per job (CSS, Motion, GSAP, Rive, Lottie, HyperFrames) inside a budget, a beat sheet per sequence, and frame-by-frame review with a motion drift count. |
-| [<img src="assets/skills/art-critique.png" alt="" width="48">](art-critique/SKILL.md)<br>[art&#8209;critique](art-critique/SKILL.md) | Art judged cold by a reviewer who never saw it made: six axes from identity to the art in its real placement with its copy, defects found in full-size crops, candidates ranked two at a time in both orders, the gap to premium against a benchmark, and verdicts that feed brand-art's handover gate. |
+| [<img src="assets/skills/report-deck.png" alt="" width="48">](plugins/report/skills/report-deck/SKILL.md)<br>[report&#8209;deck](plugins/report/skills/report-deck/SKILL.md) | A paged data report as a PDF to send and an offline HTML deck to present, from one set of fixed-size pages: JSON from a slow pass, headless Chrome, an overflow gate. |
+| [<img src="assets/skills/report-web.png" alt="" width="48">](plugins/report/skills/report-web/SKILL.md)<br>[report&#8209;web](plugins/report/skills/report-web/SKILL.md) | A scrolling data report as one offline HTML file for laptop, tablet or phone: one section per claim, a contents rail, hover values, a headless Chrome check. |
+| [report&#8209;changelog](plugins/report/skills/report-changelog/SKILL.md) | A before/after report of a change to an app, filed as a changelog entry: screenshots captured before the first edit and after by one script, a PNG album for chat and a PDF of the same pages, and the context (background, reason, source, PIC, decisions, PR) kept for backtracking. |
+| [<img src="assets/skills/learn.png" alt="" width="48">](project-skills/learn/SKILL.md)<br>[learn](project-skills/learn/SKILL.md) | Answer a learning question from verified sources and file it as a note. Scoped to the [study](https://github.com/ubeann/study) repo. |
+| [<img src="assets/skills/video-context.png" alt="" width="48">](plugins/studio/skills/video-context/SKILL.md)<br>[video&#8209;context](plugins/studio/skills/video-context/SKILL.md) | Turn a video URL or file into a bundle an agent can read: post text, captions or whisper transcript, deduplicated frames, and a timestamped summary. |
+| [deal&#8209;check](plugins/studio/skills/deal-check/SKILL.md) | What is worth buying on a sale page, in a promo or across stores: promo terms read first, a shortlist in the buyer's size, an evidence card per pick (model year, stars, an independent review, price trend, popularity), photo cards in chat by price range, and a price log that turns each run into the next sale's history. |
+| [selfcare](project-skills/selfcare/SKILL.md) | A personal-care journal that decides from evidence: a hair, skin or supplement concern becomes observations with a status and the tests that would settle them, each product gets an evidence card (ingredient list, active, study type, fit, conflicts) and a firm or provisional verdict, changes run one trial at a time, and reports, photos and labels go in a dated log. Scoped to the private selfcare repo. |
+| [name&#8209;check](plugins/studio/skills/name-check/SKILL.md) | A product or app name cleared in one pass: each candidate screened for meaning and sound in the market's languages, read against the App Store, the Play Store and the domains by a script, then against the home trademark office and WIPO in a browser, and reported as one table where every cell is a result or says why it was not checked. |
+| [<img src="assets/skills/ux-behaviour-audit.png" alt="" width="48">](plugins/studio/skills/ux-behaviour-audit/SKILL.md)<br>[ux&#8209;behaviour&#8209;audit](plugins/studio/skills/ux-behaviour-audit/SKILL.md) | Audit a UI by how users behave on it: walk one task or one bug's edge cases, six behaviour lenses, fixes weighed against the product's own philosophy, a junior-to-staff ladder, persuasion flags, case studies with video timestamps and desktop PRs, a checked report rendered in chat. Works on web, code and native apps. |
+| [<img src="assets/skills/design-direction.png" alt="" width="48">](plugins/studio/skills/design-direction/SKILL.md)<br>[design&#8209;direction](plugins/studio/skills/design-direction/SKILL.md) | Direction before UI is generated: a brief with the bet against the category's assumption, one job per reference, a DESIGN.md token system for app, website or desktop, and a drift count of type, spacing, colour and radius on the built screens, rendered or read from Swift code. |
+| [ui&#8209;slice](plugins/studio/skills/ui-slice/SKILL.md) | One page or flow of an existing app rebuilt as a slice, one thread and one pull request: the page's states shown with its parts named, units the owner sees one at a time, a gate on each (checks, before and after pictures, a width sweep, the drift count, fault tries), a cold review before it ships, and a record a script checks. |
+| [<img src="assets/skills/moodboard.png" alt="" width="48">](plugins/studio/skills/moodboard/SKILL.md)<br>[moodboard](plugins/studio/skills/moodboard/SKILL.md) | A local library of design references from X, Threads, Instagram, YouTube or any site: each broken into its technique, a trend count across authors, and project boards where every reference has one job. |
+| [character&#8209;design](plugins/studio/skills/character-design/SKILL.md) | A mascot's character decided before it is drawn: a brief with its role, personality as behaviours, moments, voice, a form checked against the category, story, body mechanic, anatomy in numbers and signature, and an anatomy the owner picks from numbered sketch rounds. |
+| [<img src="assets/skills/brand-art.png" alt="" width="48">](plugins/studio/skills/brand-art/SKILL.md)<br>[brand&#8209;art](plugins/studio/skills/brand-art/SKILL.md) | Mascots, illustration sets, scene art and app icons that keep one identity: an art bible, the owner's seed, an identity pack with a hero and turnaround, one change per call through Recraft, ElevenLabs or Higgsfield, file cleanup, and a drift score against the hero. |
+| [<img src="assets/skills/motion-direction.png" alt="" width="48">](plugins/studio/skills/motion-direction/SKILL.md)<br>[motion&#8209;direction](plugins/studio/skills/motion-direction/SKILL.md) | How a product moves, decided before it is built: a motion brief with one focal moment, duration and easing tokens, one runtime per job (CSS, Motion, GSAP, Rive, Lottie, HyperFrames) inside a budget, a beat sheet per sequence, and frame-by-frame review with a motion drift count. |
+| [<img src="assets/skills/art-critique.png" alt="" width="48">](plugins/studio/skills/art-critique/SKILL.md)<br>[art&#8209;critique](plugins/studio/skills/art-critique/SKILL.md) | Art judged cold by a reviewer who never saw it made: six axes from identity to the art in its real placement with its copy, defects found in full-size crops, candidates ranked two at a time in both orders, the gap to premium against a benchmark, and verdicts that feed brand-art's handover gate. |
 
 ## Cast
 
 One character, a costume for each skill. How it is made, and how a new skill gets its costume: [`art/cast/`](art/cast/README.md).
 
 <table>
-<tr><td><a href="report-deck/SKILL.md"><img src="assets/cards/report-deck.png" alt="report-deck: the presenter" width="260"></a></td><td><a href="report-web/SKILL.md"><img src="assets/cards/report-web.png" alt="report-web: the reader" width="260"></a></td><td><a href="learn/SKILL.md"><img src="assets/cards/learn.png" alt="learn: the student" width="260"></a></td></tr>
-<tr><td><a href="video-context/SKILL.md"><img src="assets/cards/video-context.png" alt="video-context: the film buff" width="260"></a></td><td><a href="ux-behaviour-audit/SKILL.md"><img src="assets/cards/ux-behaviour-audit.png" alt="ux-behaviour-audit: the detective" width="260"></a></td><td><a href="design-direction/SKILL.md"><img src="assets/cards/design-direction.png" alt="design-direction: the explorer" width="260"></a></td></tr>
-<tr><td><a href="moodboard/SKILL.md"><img src="assets/cards/moodboard.png" alt="moodboard: the collector" width="260"></a></td><td><a href="brand-art/SKILL.md"><img src="assets/cards/brand-art.png" alt="brand-art: the artist" width="260"></a></td><td><a href="motion-direction/SKILL.md"><img src="assets/cards/motion-direction.png" alt="motion-direction: the conductor" width="260"></a></td></tr>
-<tr><td colspan="3" align="center"><a href="art-critique/SKILL.md"><img src="assets/cards/art-critique.png" alt="art-critique: the critic" width="260"></a></td></tr>
+<tr><td><a href="plugins/report/skills/report-deck/SKILL.md"><img src="assets/cards/report-deck.png" alt="report-deck: the presenter" width="260"></a></td><td><a href="plugins/report/skills/report-web/SKILL.md"><img src="assets/cards/report-web.png" alt="report-web: the reader" width="260"></a></td><td><a href="project-skills/learn/SKILL.md"><img src="assets/cards/learn.png" alt="learn: the student" width="260"></a></td></tr>
+<tr><td><a href="plugins/studio/skills/video-context/SKILL.md"><img src="assets/cards/video-context.png" alt="video-context: the film buff" width="260"></a></td><td><a href="plugins/studio/skills/ux-behaviour-audit/SKILL.md"><img src="assets/cards/ux-behaviour-audit.png" alt="ux-behaviour-audit: the detective" width="260"></a></td><td><a href="plugins/studio/skills/design-direction/SKILL.md"><img src="assets/cards/design-direction.png" alt="design-direction: the explorer" width="260"></a></td></tr>
+<tr><td><a href="plugins/studio/skills/moodboard/SKILL.md"><img src="assets/cards/moodboard.png" alt="moodboard: the collector" width="260"></a></td><td><a href="plugins/studio/skills/brand-art/SKILL.md"><img src="assets/cards/brand-art.png" alt="brand-art: the artist" width="260"></a></td><td><a href="plugins/studio/skills/motion-direction/SKILL.md"><img src="assets/cards/motion-direction.png" alt="motion-direction: the conductor" width="260"></a></td></tr>
+<tr><td colspan="3" align="center"><a href="plugins/studio/skills/art-critique/SKILL.md"><img src="assets/cards/art-critique.png" alt="art-critique: the critic" width="260"></a></td></tr>
 </table>
 
 ## Layout
 
 ```
-<name>/SKILL.md           the skill: frontmatter, steps with completion criteria
-<name>/references/        files the skill points at, loaded only when needed
-scripts/check_skills.py   validates frontmatter and reference links
+.claude-plugin/marketplace.json   the gawean marketplace: its two plugins, each by folder
+plugins/<plugin>/.claude-plugin/plugin.json   one plugin's manifest
+plugins/<plugin>/skills/<name>/SKILL.md       the skill: frontmatter, steps with completion criteria
+plugins/<plugin>/skills/<name>/references/    files the skill points at, loaded only when needed
+project-skills/<name>/    a skill for one checkout of mine, linked there and shipped in no plugin
+scripts/check_skills.py   validates the manifests, frontmatter and reference links
+scripts/pin_scripts.py    writes the pins in tests/requirements.txt into each script's inline metadata
 tests/                    one test file per skill's scripts, and per script in scripts/
 mise.toml                 the tools CI pins (uv, ruff, shellcheck, node) and the tasks it runs
 scripts/sync_profiles.py  syncs skills and profile/ into every Claude profile
@@ -65,10 +83,16 @@ AGENTS.md                 pointers for any coding agent working here
 ## Workflow
 
 1. Finish a piece of work somewhere, run a retro, and keep what was portable.
-2. Open the **skills** project in T3 Code and ask for a skill from the retro. The `writing-for-agents` skill sets the house style: steps end on a checkable criterion, reference lives behind pointers.
+2. Open this repository's project in T3 Code and ask for a skill from the retro. The `writing-for-agents` skill sets the house style: steps end on a checkable criterion, reference lives behind pointers.
 3. Run the checker, commit, merge, then run `scripts/sync_profiles.py` (it always links from the main checkout, so a worktree being deleted never leaves dangling links).
 
-## Commands
+## My own machine
+
+Until `profile/settings.json` enables `studio@gawean` and `report@gawean`, the sync symlinks every plugin skill into each Claude profile (`~/.claude` and each `~/.claude-*` dir that T3 Code launches through `CLAUDE_CONFIG_DIR`) under its bare name, so an edit in the main checkout is live at once. With a plugin enabled there, the sync installs it from the marketplace and removes its links, so no skill is listed twice. A skill in `project-skills/` has `project: <name>` in its frontmatter and is symlinked into that repository's `.claude/skills/`, so it only triggers there; `projects.txt` maps the name to the checkout.
+
+The rest of the shared setup lives in `profile/` and is synced the same way: plugins and their marketplaces, user MCP servers, hooks and permissions, and files like rules. Change it here, not in a profile, or the next sync puts it back.
+
+### Commands
 
 ```sh
 python3 scripts/check_skills.py   # validate every skill
@@ -80,7 +104,7 @@ python3 scripts/sync_profiles.py --only t3  # write this machine's T3 Code alias
 sh scripts/link.sh                # skills only
 ```
 
-## Profile sync
+### Profile sync
 
 Every change goes through `profile/` (or a skill folder) in a PR. Once it merges, each profile picks it up on its next session start: the shared `SessionStart` hook runs `sync-claude-profiles --current --pull`, which fast-forwards the main checkout (only when it is clean and on `main`) and syncs the profile that is starting. Run `python3 scripts/sync_profiles.py --pull` to update every profile at once.
 
@@ -90,7 +114,8 @@ Every change goes through `profile/` (or a skill folder) in a PR. Once it merges
 | Turn a plugin off | set it to `false` | keeps it installed, disabled |
 | Remove a plugin | delete its `enabledPlugins` entry; delete the marketplace too if nothing else uses it | uninstalls it; removes the marketplace unless a plugin still installed in that profile needs it |
 | Add, change or remove an MCP server | `profile/t3-mcp.json` for T3 Code's gateway; `profile/mcp.json` for one only Claude Code can sign in to | writes T3 Code's settings / `claude mcp add-json` / `remove` at user scope |
-| Add or remove a repo skill | the skill folder | links it / removes the link |
+| Add or remove a repo skill | the skill folder, under `plugins/<plugin>/skills/` or `project-skills/` | links it / removes the link |
+| Use the plugins in place of the links | `studio@gawean` and `report@gawean` in `enabledPlugins`, and the `gawean` marketplace in `extraKnownMarketplaces` | installs the plugins, removes the links of their skills |
 | Add or remove a skill another tool installs | a line in `profile/skill-sources.txt`, or `!name` to skip one | links it / removes the link; the installer's copy itself is never deleted |
 | Change any other setting (hooks, permissions, `env`) | `profile/settings.json` | merges it; a key or list entry deleted here is deleted there |
 | Add or remove a rule, `CLAUDE.md`, agent | a file under `profile/home/` | links it / removes the link |
@@ -103,7 +128,7 @@ Every change goes through `profile/` (or a skill folder) in a PR. Once it merges
 - A new profile gets everything on its first session; run the sync by hand for it once if you want it ready sooner, since adding marketplaces clones them.
 - This repo is public: keep tokens out of `profile/`; write them as `${VAR}` in `profile/mcp.json`.
 
-## T3 Code aliases
+### T3 Code aliases
 
 An alias (Cherry, Basil, Manggo, Coconut) is a T3 Code provider instance: one Claude profile dir signed in to one account. `profile/t3-aliases.json` lists them all. Each machine picks its own in `~/.config/skills/machine.json`, which stays out of the repo because each machine has its own accounts:
 
@@ -119,7 +144,7 @@ An alias (Cherry, Basil, Manggo, Coconut) is a T3 Code provider instance: one Cl
 - Logins never sync. Sign in each new profile once: `CLAUDE_CONFIG_DIR=~/.claude-<alias> claude`, then `/login`, then `/mcp` for OAuth servers.
 - `--drift` also lists aliases made by hand in T3 Code, so you can add them to the catalog.
 
-## T3 Code MCP gateway
+### T3 Code MCP gateway
 
 T3 Code's gateway serves its MCP servers to every agent it runs, Claude or not, and signs in to each once per machine instead of once per profile. `profile/t3-mcp.json` lists them in T3 Code's own shape (`enabled`, `transport`). The `t3` step writes them into `~/.t3/userdata/settings.json`, with or without a machine file.
 
@@ -128,4 +153,4 @@ T3 Code's gateway serves its MCP servers to every agent it runs, Claude or not, 
 - Never write a secret here. Add a server that needs one through T3 Code, which stores the secret outside `settings.json`, and leave that server out of the repo.
 - A server dropped from the file is removed, unless it was changed in T3 Code since the last sync. `--drift` lists gateway servers the repo does not have.
 
-On a new machine: clone this repo to `~/skills`, copy `profile/t3-machine.example.json` to `~/.config/skills/machine.json` and edit it, run `python3 scripts/sync_profiles.py`, then sign in each profile.
+On a new machine: clone this repo to `~/gawean`, copy `profile/t3-machine.example.json` to `~/.config/skills/machine.json` and edit it, run `python3 scripts/sync_profiles.py`, then sign in each profile.

@@ -15,9 +15,9 @@ jobs:
       - uses: actions/checkout@v4  # no LFS download: the gate reads each pointer's hash
       - uses: actions/checkout@v4
         with:
-          repository: ubeann/skills
-          path: .skills
-          sparse-checkout: brand-art/references
+          repository: ubeann/gawean
+          path: .gawean
+          sparse-checkout: plugins/studio/skills/brand-art/references
       - run: python3 -m pip install --quiet pillow numpy
       - name: Handover gate
-        run: for p in art/*/pack.json; do python3 .skills/brand-art/references/check.py --handover "$(dirname "$p")" || exit 1; done
+        run: for p in art/*/pack.json; do python3 .gawean/plugins/studio/skills/brand-art/references/check.py --handover "$(dirname "$p")" || exit 1; done
