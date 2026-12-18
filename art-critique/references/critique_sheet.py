@@ -161,8 +161,9 @@ def cmd_crops(a):
             ys = list(range(0, max(1, flat.height - t), step)) + [max(0, flat.height - t)]
             for r, y in enumerate(sorted(set(ys)), 1):
                 for c, x in enumerate(sorted(set(xs)), 1):
-                    flat.crop((x, y, x + t, y + t)).save(out / f"{name}-r{r}c{c}.png")
-                    tiles.append(f"r{r}c{c}={x},{y},{min(flat.width, x + t)},{min(flat.height, y + t)}")
+                    box = (x, y, min(flat.width, x + t), min(flat.height, y + t))
+                    flat.crop(box).save(out / f"{name}-r{r}c{c}.png")
+                    tiles.append(f"r{r}c{c}=" + ",".join(map(str, box)))
                     written += 1
         print(f"{p.name}: {flat.width}x{flat.height}" + (", crops " + " ".join(tiles) if tiles else ""))
     print(f"{written} files in {out}: open every one")
@@ -192,6 +193,9 @@ def cmd_tally(a):
     missing = sorted(set(key) - set(votes))
     if missing:
         sys.exit(f"no vote for {', '.join(missing)}")
+    bad = [f"{k}={votes[k]!r}" for k in sorted(key) if type(votes[k]) is not int or votes[k] not in (0, 1, 2)]
+    if bad:
+        sys.exit(f"a vote is the number 0, 1 or 2; not {', '.join(bad)}")
     wins, ties, bias = {}, [], {1: 0, 2: 0}
     for pid in sorted(key):
         for f in key[pid]:
@@ -348,7 +352,7 @@ def cmd_colour(a):
         near = ""
         if palette:
             mine = lab(rgb)
-            d, role, h = min((sum((x - y) ** 2 for x, y in zip(mine, l)) ** 0.5, role, h) for role, h, l in palette)
+            d, role, h = min((sum((x - y) ** 2 for x, y in zip(mine, ref)) ** 0.5, role, h) for role, h, ref in palette)
             near = f"{h} ({role}) | {d:.1f}"
         print(f"| {name} | {hexa} | {share:.0%} | {near or '| '} |")
         seen.append((name, rgb))
@@ -434,7 +438,7 @@ def cmd_recheck(a):
     marked.paste((255, 150, 0), mask=mask)
     marked.paste((255, 0, 200), mask=strong)
     draw = ImageDraw.Draw(marked)
-    for name, b in places:
+    for _, b in places:
         draw.rectangle(b, outline=(0, 120, 255), width=max(2, after.width // 256))
     overview = row([label(fit(before, 512), "as judged"), label(fit(after, 512), "as fixed"),
                     label(fit(marked, 512), f"changed: {share:.1%} of pixels")])
