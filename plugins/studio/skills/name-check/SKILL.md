@@ -1,6 +1,6 @@
 ---
 name: name-check
-description: Check name candidates for a product or app against every registry in one pass. Screens each for meaning and sound in the market's languages, reads the App Store and Play Store per country and the domains per TLD with a script, then the trademark registries (the home office and WIPO) in a browser, and reports one table in which every cell is a result or says why it was not checked. Use when the user wants a name for a product, asks whether a name is taken or available, or asks for a domain or trademark check. A mascot's own name is character-design; the product's brief and positioning is design-direction.
+description: Check name candidates for a product or app against every registry in one pass. Use when the user wants a name for a product, asks whether a name is taken or available, or asks for a domain or trademark check. A mascot's own name is character-design; the product's brief and positioning is design-direction.
 ---
 
 # Name check

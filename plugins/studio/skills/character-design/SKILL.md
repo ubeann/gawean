@@ -1,6 +1,6 @@
 ---
 name: character-design
-description: Design a product mascot's character before it is drawn. Writes a character brief (role in the product, personality with behaviours, moments, voice, a form checked against the category, story, body mechanic, anatomy in numbers, signature, props) and gets the owner's pick of an anatomy from sketch rounds. Use when a product needs a mascot or a character icon, when a mascot reads generic, lacks appeal or has no story, or when the owner asks for anatomy, backstory or personality. Drawing the approved character (hero, turnaround, expressions, icon) is brand-art; judging it cold is art-critique; collecting references is moodboard; the product's own brief is design-direction.
+description: Design a product mascot's character before it is drawn. Use when a product needs a mascot or a character icon, when a mascot reads generic, lacks appeal or has no story, or when the owner asks for anatomy, backstory or personality. Drawing the approved character (hero, turnaround, expressions, icon) is brand-art; judging it cold is art-critique; collecting references is moodboard; the product's own brief is design-direction.
 ---
 
 # Character design

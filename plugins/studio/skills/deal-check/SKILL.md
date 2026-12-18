@@ -1,6 +1,6 @@
 ---
 name: deal-check
-description: Rank what is worth buying in Indonesia on a sale page, in a promo, or across stores for one wanted item, as photo cards in chat grouped by price range, each pick backed by an evidence card (model year, stars and review count, an independent review, price trend, popularity) and filed in a price log for the next sale. Use when the user shares a sale or promo link and asks what is worth it, asks whether a discount or promo is real, wants an item found or compared across stores, or plans a bundle promo such as buy 2 get 1. A chart of the price history is dataviz; one price fact filed as a study note is learn.
+description: Rank what is worth buying in Indonesia on a sale page, in a promo, or across stores for one wanted item, as photo cards in chat grouped by price range, each pick backed by an evidence card (model year, stars and review count, an independent review, price trend, popularity) and filed in a price log for the next sale. Use when the user shares a sale or promo link and asks what is worth it, asks whether a discount or promo is real, wants an item found or compared across stores, or plans a bundle promo such as buy 2 get 1. A chart of the price history is dataviz.
 ---
 
 # Deal check

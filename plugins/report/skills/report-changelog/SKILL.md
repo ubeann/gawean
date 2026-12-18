@@ -1,6 +1,6 @@
 ---
 name: report-changelog
-description: Build a before/after report of a change to an app (copy, UI, bug fix or new feature) and file it in the project as a changelog entry. Screenshots are captured before the first edit and after it by one script, rendered as a chat-sized PNG album and, when asked, a PDF of the same pages, while the change's context (background, reason, source, PIC, decisions, PR) stays in the repository for backtracking. Use when a change or release needs explaining to a stakeholder, when the user asks for a before/after or a changelog, or when tracing why something changed. A report from computed data is report-web (scrolling) or report-deck (paged).
+description: Build a before/after report of a change to an app (copy, UI, bug fix or new feature) and file it in the project as a changelog entry. Use when a change or release needs explaining to a stakeholder, when the user asks for a before/after or a changelog, or when tracing why something changed. A report from computed data is report-web (scrolling) or report-deck (paged).
 ---
 
 # Report changelog

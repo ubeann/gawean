@@ -1,6 +1,6 @@
 ---
 name: art-critique
-description: Judge illustrations, mascots, scenes, banners and cards cold, as a reviewer who never saw them made. Scores six axes (identity held, one hand, AI-default motifs, defects in full-size crops, composition, the art in its real placement with its copy) and a mascot's hero on a seventh, the character against its brief, ranks candidates two at a time in both orders, names the gap to premium per axis against a benchmark of professional work, and re-checks a fix against the findings it answers. Use when reviewing generated or hand-made art, picking the best of several generations, asking whether art looks premium or AI-made, or checking that copy on a card or banner does not break the art. Generating and fixing art is brand-art, which calls this skill at its gates; collecting the benchmark is moodboard; UI screens are impeccable or design-direction.
+description: Judge illustrations, mascots, scenes, banners and cards cold, as a reviewer who never saw them made. Use when reviewing generated or hand-made art, picking the best of several generations, asking whether art looks premium or AI-made, or checking that copy on a card or banner does not break the art. Generating and fixing art is brand-art, which calls this skill at its gates; collecting the benchmark is moodboard; UI screens are impeccable or design-direction.
 ---
 
 # Art critique
@@ -55,7 +55,7 @@ Done when every crop, value read and placement sheet has been opened, and each h
 
 ### 3. Judge
 
-Judge every image on every axis in `references/rubric.md`, reading `references/motifs.md` for axis 3. When the art has a pack, run `brand-art`'s `check.py` on it first and take its numbers as given; for a composed target take `compose_check.py`'s. Write each finding as a rubric row with its severity, its place as a pixel box (`crops` prints each crop's box) and the one change that fixes it, and give each image its verdict: pass, fix or regenerate. A finding against something the owner chose goes to the owner as a question (`references/rubric.md`, When to stop).
+Judge every image on every axis in `references/rubric.md`, reading `references/motifs.md` for axis 3. When the art has a pack, run `brand-art`'s `<skill-dir>/../brand-art/references/check.py` on it first and take its numbers as given; for a composed target take those of `compose_check.py` in the same folder. Write each finding as a rubric row with its severity, its place as a pixel box (`crops` prints each crop's box) and the one change that fixes it, and give each image its verdict: pass, fix or regenerate. A finding against something the owner chose goes to the owner as a question (`references/rubric.md`, When to stop).
 
 Done when every image has a verdict on all six axes, every hero candidate has one on the seventh, every fix names one change and a pixel box, and every motif row was checked.
 

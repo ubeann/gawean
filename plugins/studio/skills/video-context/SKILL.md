@@ -1,6 +1,6 @@
 ---
 name: video-context
-description: Turn a video URL or video file into context an agent can read, as one bundle folder with the post text, captions or a whisper transcript, and deduplicated frames. Use when the user shares a video link (x.com, YouTube, any site yt-dlp supports) or a video file and asks what it shows, to summarise or explain it, or to learn from it. Filing what was learned as a study note is the learn skill.
+description: Turn a video URL or video file into context an agent can read, as one bundle folder with the post text, captions or a whisper transcript, and deduplicated frames. Use when the user shares a video link (x.com, YouTube, any site yt-dlp supports) or a video file and asks what it shows, to summarise or explain it, or to learn from it.
 ---
 
 # Video context
@@ -40,7 +40,7 @@ Done when every timeline bullet has a timestamp that maps to a frame file or a t
 
 ### 4. Reply
 
-Answer the question at the size it was asked, and give the bundle path so the user can open the frames. A learning question continues in the `learn` skill with `summary.md` as the fetched source of its article branch.
+Answer the question at the size it was asked, and give the bundle path so the user can open the frames. Where a `learn` skill is installed, a learning question continues there with `summary.md` as the fetched source of its article branch.
 
 ## Working habits
 

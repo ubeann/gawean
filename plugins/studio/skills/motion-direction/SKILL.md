@@ -1,6 +1,6 @@
 ---
 name: motion-direction
-description: Decide how a product moves before any animation is built, then watch and measure the built motion against that decision. Writes the motion brief (one focal moment, a personality, what stays still), locks duration, delay and easing tokens, picks one runtime per job (CSS and platform built-ins, Motion, GSAP, Rive, Lottie, HyperFrames) inside the project's budget, storyboards every sequence as a beat sheet approved before code, and reviews recordings frame by frame with a motion drift count. Use when adding or reviewing animation, micro-interactions, scroll motion, an animated mascot or a launch video, when motion feels generic or inconsistent, or when choosing between Rive, Lottie and code. Static UI tokens are design-direction; mascot and scene art is brand-art; collecting motion references is moodboard; exact polish values per component are interfaces:better-ui.
+description: Decide how a product moves before any animation is built, then watch and measure the built motion against that decision. Use when adding or reviewing animation, micro-interactions, scroll motion, an animated mascot or a launch video, when motion feels generic or inconsistent, or when choosing between Rive, Lottie and code. Static UI tokens are design-direction; mascot and scene art is brand-art; collecting motion references is moodboard; exact polish values per component are interfaces:better-ui.
 ---
 
 # Motion direction

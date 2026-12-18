@@ -1,6 +1,6 @@
 ---
 name: ui-slice
-description: Rebuild or polish one page or flow of an existing app as a slice, which is one thread and one pull request built in units the owner sees one at a time. Shows the page's current states with its parts named, takes the owner's brief, builds each unit from DESIGN.md, passes it through a gate (checks, before and after pictures, a width sweep, the drift count, fault tries), has a cold reviewer try to break the slice before it ships, files a record a script checks, ships under the project's grant and ends with the next-thread brief. Use when improving an app's UI page by page, when the owner names the next page or part to improve, or when a redesign is split by flow. Setting the direction and DESIGN.md is design-direction; auditing a flow without changing it is ux-behaviour-audit; a stakeholder's before and after album is report-changelog; screens for a product with no UI yet are the impeccable skill.
+description: Rebuild or polish one page or flow of an existing app as a slice, which is one thread and one pull request built in units the owner sees one at a time. Use when improving an app's UI page by page, when the owner names the next page or part to improve, or when a redesign is split by flow. Setting the direction and DESIGN.md is design-direction; auditing a flow without changing it is ux-behaviour-audit; a stakeholder's before and after album is report-changelog; screens for a product with no UI yet are the impeccable skill.
 ---
 
 # UI slice
@@ -94,7 +94,7 @@ Set the record's Status to `reviewed` and check it:
 python3 <skill-dir>/references/check_slice.py <record> --index <index file>
 ```
 
-With a ship grant, do what it allows in one go. Without one, ask once for all of it in a single question: push, open the draft, merge when the checks are green. The pull request's body carries the gate table and the Review line. Once the pull request exists, write its link into the record, set Status to `shipped`, run the check again and push that commit before the merge. A stakeholder who needs the before and after as an album gets it from `report-changelog`.
+With a ship grant, do what it allows in one go. Without one, ask once for all of it in a single question: push, open the draft, merge when the checks are green. The pull request's body carries the gate table and the Review line. Once the pull request exists, write its link into the record, set Status to `shipped`, run the check again and push that commit before the merge. A stakeholder who needs the before and after as an album gets it from the `report-changelog` skill, which ships in this marketplace's `report` plugin.
 
 Done when `check_slice.py` exits 0 on a `shipped` record, the pull request is in the state the grant or the owner's answer allows, and the index row shows that state.
 

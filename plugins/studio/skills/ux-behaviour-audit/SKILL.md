@@ -1,6 +1,6 @@
 ---
 name: ux-behaviour-audit
-description: Audit a UI by how users behave on it. Walk one task as the user, or every edge case of one behaviour bug, check each screen through six behaviour lenses (decide, scan, act, trust, commit, orient), weigh each fix against the product's own philosophy, place every screen on a junior-to-staff ladder, flag persuasion that crosses into a dark pattern, and render the report in chat. Use when asked for a UX audit, a usability review of a flow, the edge cases of a behaviour, or why users hesitate or drop off, from screenshots, a live URL, frontend code or a native app. Visual polish is the impeccable skill; brand and token drift across screens is the design-direction skill; a report file to keep is the report-web skill.
+description: Audit a UI by how users behave on it. Use when asked for a UX audit, a usability review of a flow, the edge cases of a behaviour, or why users hesitate or drop off, from screenshots, a live URL, frontend code or a native app. Visual polish is the impeccable skill; brand and token drift across screens is the design-direction skill; a report file to keep is the report-web skill.
 ---
 
 # UX behaviour audit
