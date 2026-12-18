@@ -100,7 +100,7 @@ def main():
             errors.append(f"screen {i} has no image and no file:line")
         for img in imgs:
             src = img.attrs.get("src", "")
-            if src.startswith("/") and not Path(src).exists():
+            if not re.match(r"[a-z][\w+.-]*:", src, re.I) and not (path.parent / src).exists():  # skips data:, https:
                 errors.append(f"screen {i}: image {src} does not exist")
 
     rows = [r for r in root.find("tr") if r.find("td", "t")]
