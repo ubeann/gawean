@@ -39,6 +39,8 @@ Done when `shots/before/` has one PNG per screen and the script exited 0.
 
 Make the change. Run `node capture.mjs after` with the same script, viewport and seeded records, so each pair differs only by the change. A feature captures its new screens here as `single` sections.
 
+While the owner is still directing the screens, each further change repeats this step alone: recapture the screens it touched and stop there. Steps 4 to 6 run once, from the final captures, when the owner asks for the report or says the screens are settled; a later request to refresh the report runs them once more.
+
 Done when every before has an after of the same name, and every crop passed its text check, and the raw PNGs show complete labels and clean edges. For clipped tables, capture the relevant columns or widen the viewport. For a modal, locate its inner panel and check the bottom edge for backdrop pixels.
 
 ### 4. Write the copy
