@@ -254,7 +254,7 @@ function html(lang, mode) {
   const cL = labels(entry.context?.lang ?? langs[0]);
   const ctx = withContext && entry.context ? contextHtml(cL) : '';
   return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><base href="${pathToFileURL(entryDir + '/').href}">
-<title>${esc(titleText(h.title))}</title><style>${readFileSync(join(here, 'style.css'), 'utf8')}</style></head>
+<title>${esc(titleText(h.title))}</title><style>${readFileSync(join(here, 'style.css'), 'utf8')}:root { --page-w: ${WIDTH}px; }</style></head>
 <body class="${mode}"><div class="page">
 <div class="cover" id="cover"><header class="head"><div><p class="eyebrow">${badge}${eyebrow}</p><h1>${titleHtml(h.title)}</h1></div>
 <div class="meta"><b>${esc(fmtDate(entry.date, lang))}</b>${h.meta ? `<br>${md(h.meta)}` : ''}</div></header>

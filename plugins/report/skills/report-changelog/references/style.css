@@ -2,18 +2,20 @@
 :root {
   --bg: #fff; --card: #f2f5fa; --ink: #142440; --muted: #475970; --line: #c6d1e0;
   --accent: #244ab4; --ask: #804000; --paper: #fff3d9;
+  --measure: 1288px; --gutter: 44px;
   --before: #a41e2b; --before-bg: #fff1f2; --after: #006443; --after-bg: #e4f9ef;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 32px/1.32 -apple-system, "Segoe UI", system-ui, sans-serif; overflow-wrap: anywhere; }
-.page { width: 1288px; margin: auto; }
-.cover, .sec { padding: 36px 44px; border-top: 7px solid var(--accent); }
+.page { width: var(--measure); margin: auto; }
+/* --side is the margin between the measure and the edge of a wider page; the header and each section's rule bleed across it. */
+.cover, .sec { padding: 36px calc(var(--gutter) + var(--side, 0px)); border-top: 7px solid var(--accent); }
 h1, h2, h3, p, figure { margin: 0; }
 h1, h2 { line-height: 1.12; letter-spacing: -.025em; }
 h1 { font-size: 68px; margin: 22px 0; }
 h1 .old { text-decoration: line-through; }
 .arrow { margin: 0 16px; }
-.head { padding: 40px 44px; margin: -36px -44px 28px; background: var(--ink); color: var(--bg); }
+.head { padding: 40px calc(var(--gutter) + var(--side, 0px)); margin: -36px calc(0px - var(--gutter) - var(--side, 0px)) 28px; background: var(--ink); color: var(--bg); }
 .eyebrow, .index, h3, .tag { color: var(--accent); font-size: 26px; font-weight: 700; }
 .eyebrow { color: inherit; }
 .badge, .index b { display: inline-block; background: var(--accent); color: var(--bg); padding: 5px 14px; margin-right: 20px; }
@@ -96,6 +98,9 @@ ul.source .muted { display: block; font-size: 21px; }
 .evidence figcaption { font-size: 21px; color: var(--muted); margin-top: 8px; }
 
 /* PDF: the album page printed; render.mjs sets the @page size and marks the first block of each page. */
+/* The PDF page (--page-w, set by render.mjs) is wider than the measure: the sections fill it and pad the difference, so the text keeps its width. */
+body.pdf { --side: calc((var(--page-w, var(--measure)) - var(--measure)) / 2); }
+body.pdf .page { width: auto; }
 body.pdf .page-start { break-before: page; }
 body.pdf .sec-pair, body.pdf .sec-single { break-inside: avoid; }
 body.pdf thead { display: table-header-group; }

@@ -22,6 +22,27 @@ const browser = await (process.env.CHROME_PATH
 await browser.close();
 """
 
+# Lays the rendered page out as render.mjs prints it (the page's own width, body.pdf) and as it cuts the album.
+MEASURE = """
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+const { chromium } = createRequire(import.meta.url)('playwright-core');
+const browser = await (process.env.CHROME_PATH
+  ? chromium.launch({ executablePath: process.env.CHROME_PATH }) : chromium.launch({ channel: 'chrome' }));
+const page = await browser.newPage();
+await page.setContent(readFileSync('page.html', 'utf8'));
+const width = parseInt(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--page-w')));
+await page.setViewportSize({ width, height: 900 });
+const box = () => page.evaluate(() => ['.head', '.sec', '.head h1', '.sec h2'].map((q) => {
+  const r = document.querySelector(q).getBoundingClientRect();
+  return [Math.round(r.left), Math.round(r.width)];
+}));
+const album = await box();
+await page.evaluate(() => document.body.classList.add('pdf'));
+console.log(JSON.stringify({ width, album, pdf: await box() }));
+await browser.close();
+"""
+
 
 def chrome_missing():
     """Why render.mjs cannot launch a browser here, or None when it can."""
@@ -154,6 +175,21 @@ class Rendered(unittest.TestCase):
             out = subprocess.run(["node", "capture.mjs", "after"], cwd=tmp, capture_output=True, text=True, timeout=60)
             self.assertEqual(out.returncode, 0, out.stderr)
             self.assertIn("guide: table extends beyond", out.stderr)
+
+    def test_header_and_section_rules_reach_the_pdf_page_edge(self):
+        out, page = render(entry(), "--pdf")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "page.html").write_text(page)
+            Path(tmp, "measure.mjs").write_text(MEASURE)
+            got = subprocess.run(["node", "measure.mjs"], capture_output=True, text=True, cwd=tmp, timeout=120)
+        self.assertEqual(got.returncode, 0, got.stderr)
+        box = json.loads(got.stdout)
+        head, sec, h1, h2 = box["pdf"]
+        self.assertEqual([head, sec], [[0, box["width"]]] * 2)
+        # The text keeps the album's width, so the pages render.mjs packed still fit.
+        self.assertEqual([h1[1], h2[1]], [box["album"][2][1], box["album"][3][1]])
+        self.assertLess(box["album"][0][1], box["width"])
 
     def test_tall_shot_fits_but_impossible_sizes_still_fail(self):
         data = entry()
