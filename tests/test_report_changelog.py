@@ -141,6 +141,20 @@ class Rendered(unittest.TestCase):
         self.assertTrue(out.heights)
         self.assertLessEqual(max(out.heights), 2970)
 
+    def test_capture_flags_a_table_clipped_inside_the_target(self):
+        template = RENDER.with_name("capture.mjs").read_text()
+        start = template.index("const SCREENS =")
+        end = template.index("const require =", start)
+        screens = """const SCREENS = [{
+          name: 'guide', locate: page => page.locator('main'), expect: {after: 'Guide'},
+          url: 'data:text/html,<main><div style="width:120px;overflow:auto"><table style="width:500px"><tr><td>Guide</td></tr></table></div></main>'
+        }];"""
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "capture.mjs").write_text(template[:start] + screens + template[end:])
+            out = subprocess.run(["node", "capture.mjs", "after"], cwd=tmp, capture_output=True, text=True, timeout=60)
+            self.assertEqual(out.returncode, 0, out.stderr)
+            self.assertIn("guide: table extends beyond", out.stderr)
+
     def test_tall_shot_fits_but_impossible_sizes_still_fail(self):
         data = entry()
         data["sections"] = [{"kind": "single", "shot": "shot.svg", "text": {"en": {"title": "Review"}}}]

@@ -85,6 +85,22 @@ for (const s of SCREENS) {
   await page.waitForTimeout(500);
   const el = s.locate(page);
   await el.scrollIntoViewIfNeeded();
+  // innerText includes cells outside a scroll container. A partial table may be intentional.
+  const clipped = await el.evaluate((root) => {
+    const crop = root.getBoundingClientRect();
+    return [...root.querySelectorAll('table, [role="table"], [role="grid"]')].some((table) => {
+      const box = table.getBoundingClientRect();
+      if (!box.width) return false;
+      if (box.left < crop.left - 1 || box.right > crop.right + 1) return true;
+      for (let parent = table.parentElement; parent && parent !== root; parent = parent.parentElement) {
+        if (getComputedStyle(parent).overflowX === 'visible') continue;
+        const bounds = parent.getBoundingClientRect();
+        if (box.left < bounds.left - 1 || box.right > bounds.right + 1) return true;
+      }
+      return false;
+    });
+  });
+  if (clipped) console.warn(`! ${s.name}: table extends beyond the crop or scroll area. Check both edges and widen the viewport if needed.`);
   const text = await el.innerText();
   if (!text.includes(s.expect[phase])) { failed.push(`${s.name}: the crop does not contain "${s.expect[phase]}"`); continue; }
   const file = join(out, `${s.name}.png`);
