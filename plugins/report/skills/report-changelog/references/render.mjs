@@ -38,6 +38,7 @@ const MIN_SCALE = 0.5;
 const PAIR_SCALE = 0.75;
 const LABELS = {
   en: {
+    flow: 'In this guide', confirm: 'Please confirm', current: 'Today', recommend: 'Recommendation', answer: 'Your answer',
     before: 'Before', after: 'After', now: 'New', where: 'Where', steps: 'How to use it', changes: 'Changes',
     types: { copy: 'Copy update', ui: 'UI update', fix: 'Bug fix', feature: 'New feature' },
     context: 'Context', background: 'Background', reason: 'Reason', source: 'Source', people: 'People',
@@ -46,6 +47,7 @@ const LABELS = {
     why: 'Why', shipped: 'What shipped', open: 'Still open', pr: 'PR', branch: 'Branch', commits: 'Commits', files: 'Files', alternatives: 'Considered', more: 'more', folders: 'folders', fileCount: 'files',
   },
   id: {
+    flow: 'Urutan langkah', confirm: 'Mohon konfirmasi', current: 'Saat ini', recommend: 'Saran', answer: 'Jawaban Anda',
     before: 'Sebelum', after: 'Sesudah', now: 'Baru', where: 'Lokasi', steps: 'Cara pakai', changes: 'Perubahan',
     types: { copy: 'Perubahan teks', ui: 'Perubahan tampilan', fix: 'Perbaikan bug', feature: 'Fitur baru' },
     context: 'Konteks', background: 'Latar belakang', reason: 'Alasan', source: 'Sumber', people: 'Pihak terkait',
@@ -72,8 +74,16 @@ for (const lang of langs) {
 }
 (entry.sections ?? []).forEach((s, i) => {
   const shots = s.kind === 'pair' ? [s.before, s.after] : s.kind === 'single' ? [s.shot] : [];
-  need(['pair', 'single', 'table'].includes(s.kind), `sections[${i}].kind must be pair, single or table`);
+  need(['pair', 'single', 'table', 'questions'].includes(s.kind), `sections[${i}].kind must be pair, single, table or questions`);
   for (const p of shots) need(p && existsSync(join(entryDir, p)), `sections[${i}]: screenshot ${p} does not exist`);
+  if (s.kind === 'questions') for (const lang of langs) {
+    const qs = s.text?.[lang]?.questions;
+    need(Array.isArray(qs) && qs.length, `sections[${i}].text.${lang}.questions needs at least one question`);
+    if (Array.isArray(qs)) qs.forEach((q, j) => {
+      need(q?.code && q.question && q.current, `questions[${j}] needs code, question and current`);
+      need(q?.options == null || Array.isArray(q.options), `questions[${j}].options must be a list`);
+    });
+  }
   if (s.kind === 'table') for (const lang of langs) need(s.text?.[lang]?.rows?.length, `sections[${i}].text.${lang}.rows is empty`);
 });
 (entry.context?.evidence ?? []).forEach((e, i) => need(e.file && existsSync(join(entryDir, e.file)), `context.evidence[${i}]: ${e.file} does not exist`));
@@ -159,7 +169,7 @@ function contextRows(L) {
 
 // The context page: the story on the left (why, decisions, what was checked), the facts in a side column
 // (people, source, scope, rollback), what is still open in a band below, then the evidence.
-function contextHtml(L, crumbHtml) {
+function contextHtml(L) {
   const c = entry.context;
   const block = (label, body) => body ? `<div class="block"><h4>${esc(label)}</h4>${body}</div>` : '';
   const ul = (xs, cls = '') => xs?.length ? `<ul class="${cls}">${xs.map((x) => `<li>${md(x)}</li>`).join('')}</ul>` : '';
@@ -187,20 +197,21 @@ function contextHtml(L, crumbHtml) {
   const extra = (c.extra ?? []).map((x) => block(x.label, `<p>${md(x.text)}</p>`)).join('');
   const open = [block(L.risks, ul(c.risks)), block(L.followups, ul(c.followups))].join('');
   const evidence = c.evidence ?? [];
-  return `<section class="sec ctx" id="context">${crumbHtml}<h2>${esc(L.context)}</h2>
+  return `<section class="sec ctx" id="context"><h2>${esc(L.context)}</h2>
 <div class="ctx-grid"><div class="ctx-main">
 ${block(L.background, c.background && `<p>${md(c.background)}</p>`)}
 ${block(L.reason, c.reason && `<p>${md(c.reason)}</p>`)}
-${block(L.decisions, decisions)}
+
 ${block(L.verification, ul(c.verification, 'ticks'))}
 ${block(L.unchanged, ul(c.unchanged, 'ticks'))}
 ${extra}
 </div><aside class="ctx-side">
 ${card(L.people, people, 'people')}${card(L.source, source, 'source')}${card(L.shipped, scope, 'shipped')}${card(L.rollback, c.rollback && `<p>${md(c.rollback)}</p>`, 'rollback')}
 </aside></div>
+${block(L.decisions, decisions)}
 ${wide || ''}
 ${open ? `<div class="open"><h3>${ICON.open}${esc(L.open)}</h3><div class="open-grid">${open}</div></div>` : ''}
-${evidence.length ? `<h3>${ICON.evidence}${esc(L.evidence)}</h3><div class="evidence">${evidence.map((e) => `<figure><img src="${esc(e.file)}" alt=""><figcaption>${md(caption(e))}</figcaption></figure>`).join('')}</div>` : ''}
+${evidence.length ? `<div><h3>${ICON.evidence}${esc(L.evidence)}</h3><div class="evidence">${evidence.map((e) => `<figure><img src="${esc(e.file)}" alt=""><figcaption>${md(caption(e))}</figcaption></figure>`).join('')}</div></div>` : ''}
 </section>`;
 }
 
@@ -210,28 +221,45 @@ function html(lang, mode) {
   const n = entry.sections.length;
   const eyebrow = [entry.project, entry.module].filter(Boolean).map(esc).join(' · ');
   const badge = `<span class="badge t-${entry.type}">${esc(L.types[entry.type])}</span>`;
-  const crumb = (i) => `<p class="crumb">${esc([entry.project, titleText(h.title)].filter(Boolean).join(' · '))}${i ? ` · ${i}/${n}` : ''}</p>`;
+  const number = (i) => String(i + 1).padStart(2, '0');
+  const role = (s) => [s.text[lang].role, s.tag ?? (s.kind === 'single' && !s.text[lang].role ? L.now : '')].filter(Boolean).map(esc).join(' · ');
+  const flow = entry.type === 'feature' && n > 1
+    ? `<nav><h3>${esc(L.flow)}</h3>${entry.sections.map((s, i) =>
+      `<div><b>${number(i)}</b><span>${md(s.text[lang].title)}</span><strong>${role(s)}</strong></div>`).join('')}</nav>` : '';
   const sections = entry.sections.map((s, i) => {
     const t = s.text[lang];
-    const top = `${crumb(i + 1)}<h2><span>${i + 1}</span>${md(t.title)}</h2>${t.where ? `<p class="where">${md(t.where)}</p>` : ''}`;
+    const top = `<div class="index"><b>${number(i)} / ${n}</b>${role(s)}<small>${esc(entry.project)}</small></div>
+      <h2>${md(t.title)}</h2>${t.where ? `<p class="where">${md(t.where)}</p>` : ''}`;
+    // Older bilingual guides put a coded request at the end of the instructions.
+    const steps = [...(t.steps ?? [])];
+    const legacyAsk = /^(?:Please confirm|Mohon konfirmasi) \([^)]+\):/i.test(steps.at(-1)) ? steps.pop() : '';
     const notes = `${t.bullets?.length ? `<ul class="changes">${t.bullets.map((b) => `<li>${md(b)}</li>`).join('')}</ul>` : ''}`
-      + `${t.steps?.length ? `<p class="where">${esc(L.steps)}</p><ol class="steps">${t.steps.map((b) => `<li>${md(b)}</li>`).join('')}</ol>` : ''}`;
-    const fig = (src, tag, cls) => `<figure class="shot"><figcaption class="tag ${cls}">${esc(tag)}</figcaption><img src="${esc(src)}" alt=""></figure>`;
-    if (s.kind === 'pair') return `<section class="sec sec-pair" id="s${i + 1}">${top}<div class="pair">${fig(s.before, L.before, 'b')}${fig(s.after, L.after, 'a')}</div>${notes}</section>`;
-    if (s.kind === 'single') return `<section class="sec sec-single" id="s${i + 1}">${top}${fig(s.shot, s.tag ?? L.now, 'a')}${notes}</section>`;
+      + (steps.length ? `<div class="instructions"><h3>${esc(L.steps)}</h3><ol class="steps">${steps.map((b) => `<li>${md(b)}</li>`).join('')}</ol></div>` : '')
+      + (legacyAsk ? `<aside class="ask">${md(legacyAsk)}</aside>` : '')
+      + (t.confirm ? `<aside class="ask"><b>${esc(L.confirm)}</b> · ${md(t.confirm)}</aside>` : '');
+    const wrap = (body) => `<section class="sec sec-${s.kind}" id="s${i + 1}">${top}${body}${notes}</section>`;
+    const fig = (src, tag, cls) => `<figure class="shot">${tag ? `<figcaption class="tag ${cls}">${esc(tag)}</figcaption>` : ''}<img src="${esc(src)}" alt=""></figure>`;
+    if (s.kind === 'pair') return wrap(`<div class="pair">${fig(s.before, L.before, 'b')}${fig(s.after, L.after, 'a')}</div>`);
+    if (s.kind === 'single') return wrap(fig(s.shot));
+    if (s.kind === 'questions') return wrap(t.questions.map((q) => `<article>
+      <b>${esc(q.code)}</b><div><strong>${md(q.question)}</strong>
+      <div>${esc(L.current)} · ${md(q.current)}</div>
+      ${q.recommendation ? `<div><b>${esc(L.recommend)}</b> · ${md(q.recommendation)}</div>` : ''}</div>
+      <div class="answer">${esc(L.answer)}${(q.options ?? []).map((o) => `<div>□ ${md(o)}</div>`).join('')}</div></article>`).join(''));
     const cols = t.columns ?? [L.where, L.before, L.after];
     const rows = t.rows.map((r) => `<tr>${r.map((c, j) => `<td class="${cols.length === 3 ? ['', 'o', 'n'][j] : ''}">${md(c)}</td>`).join('')}</tr>`).join('');
-    return `<section class="sec sec-table" id="s${i + 1}">${top}<table><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${notes}</section>`;
+    const worksheet = cols.length === 4 && /^(code|kode)$/i.test(cols[0]);
+    return wrap(`<table class="${worksheet ? 'worksheet' : ''}"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`);
   }).join('\n');
   const cL = labels(entry.context?.lang ?? langs[0]);
-  const evidence = entry.context?.evidence ?? [];
-  const ctx = withContext && entry.context ? contextHtml(cL, crumb()) : '';
+  const ctx = withContext && entry.context ? contextHtml(cL) : '';
   return `<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><base href="${pathToFileURL(entryDir + '/').href}">
 <title>${esc(titleText(h.title))}</title><style>${readFileSync(join(here, 'style.css'), 'utf8')}</style></head>
 <body class="${mode}"><div class="page">
 <div class="cover" id="cover"><header class="head"><div><p class="eyebrow">${badge}${eyebrow}</p><h1>${titleHtml(h.title)}</h1></div>
 <div class="meta"><b>${esc(fmtDate(entry.date, lang))}</b>${h.meta ? `<br>${md(h.meta)}` : ''}</div></header>
-${h.summary?.length ? `<div class="summary">${h.summary.map((c) => `<div><b>${esc(c.label)}</b>${md(c.text)}</div>`).join('')}</div>` : ''}
+${h.summary?.length ? `<div class="summary">${h.summary.map((c) => `<div><b>${esc(c.label)}</b><span>${md(c.text)}</span></div>`).join('')}</div>` : ''}
+${flow}
 ${h.footer ? `<p class="footnote">${md(h.footer)}</p>` : ''}</div>
 ${sections}
 ${h.footer ? `<footer class="foot">${md(h.footer)}</footer>` : ''}
@@ -275,6 +303,7 @@ function readme() {
   entry.sections.forEach((s, i) => {
     const t = s.text[tl] ?? s.text[langs[0]];
     out.push(`### ${i + 1}. ${plain(t.title)}`, '');
+    if (t.role) out.push(`**${plain(t.role)}**`, '');
     if (t.where) out.push(plain(t.where), '');
     if (s.kind === 'pair') out.push(`| ${L.before} | ${L.after} |`, '|---|---|', `| ![](${s.before}) | ![](${s.after}) |`, '');
     if (s.kind === 'single') out.push(`![](${s.shot})`, '');
@@ -285,6 +314,12 @@ function readme() {
     for (const b of t.bullets ?? []) out.push(`- ${plain(b)}`);
     (t.steps ?? []).forEach((b, j) => out.push(`${j + 1}. ${plain(b)}`));
     if (t.bullets?.length || t.steps?.length) out.push('');
+    if (t.confirm) out.push(`**${L.confirm}** · ${t.confirm}`, '');
+    if (s.kind === 'questions') for (const q of t.questions) {
+      out.push(`#### ${q.code} · ${q.question}`, '', `${L.current} · ${q.current}`, '');
+      if (q.recommendation) out.push(`${L.recommend} · ${q.recommendation}`, '');
+      out.push(`**${L.answer}**`, '', ...(q.options ?? []).map((o) => `- [ ] ${o}`), '');
+    }
   });
   if (h.footer) out.push(`_${plain(h.footer)}_`, '');
   return out.join('\n');
@@ -316,7 +351,7 @@ writeFileSync(join(entryDir, 'README.md'), record);
 const browser = await launch();
 const warnings = [];
 const written = [join(entryDir, 'README.md')];
-const name = (ids) => ids.map((id) => id === 'cover' || id === 'context' ? id : id.slice(1)).join('-');
+const name = (ids) => ids.map((id) => id.startsWith('cover') || id.startsWith('context') ? id : id.slice(1)).join('-');
 for (const lang of langs) {
   const dir = join(entryDir, 'out', lang);
   mkdirSync(join(dir, 'album'), { recursive: true });
@@ -326,16 +361,54 @@ for (const lang of langs) {
   const page = await browser.newPage({ viewport: { width: WIDTH, height: 900 }, deviceScaleFactor: 1.5 });
   await page.goto(pathToFileURL(join(dir, `${base}.html`)).href, { waitUntil: 'load' });
   // Stack a pair whose shots would shrink side by side, then measure every shot and every block.
-  const { small, blocks } = await page.evaluate(({ SHOT_DPR, PAIR_SCALE }) => {
+  const { small, blocks } = await page.evaluate(({ SHOT_DPR, PAIR_SCALE, PAGE_H }) => {
     const shown = (img) => img.getBoundingClientRect().width / (img.naturalWidth / SHOT_DPR);
     for (const pair of document.querySelectorAll('.pair')) if ([...pair.querySelectorAll('img')].some((i) => shown(i) < PAIR_SCALE)) pair.classList.add('stack');
+    // Fit tall single screenshots in the space left by the copy. Never trim pixels.
+    for (const img of document.querySelectorAll('.sec-single img')) {
+      const section = img.closest('section');
+      if (section.offsetHeight > PAGE_H) section.classList.add('dense');
+      const excess = img.closest('section').offsetHeight - PAGE_H;
+      if (excess > 0) img.style.width = Math.min(img.width, Math.ceil(Math.max(img.naturalWidth / SHOT_DPR * PAIR_SCALE,
+        img.width * (img.height - excess - 4) / img.height))) + 'px';
+    }
+    // Pack context groups, worksheet rows, and guide entries without splitting a row.
+    for (const root of document.querySelectorAll('#cover, .sec-table, .sec-questions, #context')) {
+      if (root.offsetHeight <= PAGE_H) continue;
+      const selector = root.id === 'cover' ? 'nav > div, .footnote'
+        : root.id === 'context' ? ':scope > :not(h2)'
+        : root.querySelector('table') ? 'tbody > tr' : 'article';
+      const units = [...root.querySelectorAll(selector)];
+      if (!units.length) continue;
+      const template = root.cloneNode(true);
+      template.querySelectorAll(selector).forEach((e) => e.remove());
+      template.querySelectorAll('.instructions, .changes, .ask').forEach((e) => e.remove());
+      const tail = [...root.querySelectorAll('.instructions, .changes, .ask')];
+      for (const e of [...units, ...tail]) e.remove();
+      let part = root;
+      let count = 1;
+      const append = (e) => {
+        const parent = e.matches('tr') ? part.querySelector('tbody')
+          : selector.startsWith('nav') && !e.matches('.footnote') ? part.querySelector('nav') : part;
+        parent.append(e);
+      };
+      for (const e of [...units, ...tail]) {
+        append(e);
+        if (part.offsetHeight <= PAGE_H || e === units[0]) continue;
+        const next = template.cloneNode(true);
+        next.id = root.id + '-' + ++count;
+        part.after(next);
+        part = next;
+        append(e);
+      }
+    }
     const small = [...document.querySelectorAll('.shot img')].map((i) => [i.closest('section, .cover').id, i.getAttribute('src'), shown(i)]);
-    const blocks = [...document.querySelectorAll('#cover, section.sec')].map((e) => {
+    const blocks = [...document.querySelectorAll('.cover, section.sec')].map((e) => {
       const r = e.getBoundingClientRect();
       return { id: e.id, x: r.x, y: r.y + scrollY, width: r.width, height: r.height };
     });
     return { small, blocks };
-  }, { SHOT_DPR, PAIR_SCALE });
+  }, { SHOT_DPR, PAIR_SCALE, PAGE_H });
   // Let Chrome repaint the restacked layout first, or a full-page capture repeats stale tiles.
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   for (const [id, src, k] of small) if (k < MIN_SCALE) errors.push(`${lang} ${id}: ${src} shows at ${Math.round(k * 100)}% of its captured size; crop it in capture.mjs to the part that changed`);
@@ -349,14 +422,16 @@ for (const lang of langs) {
   }
   // Gate 4: a screen section fits on one page, so its screenshots never split across PDF pages.
   for (const b of blocks) {
-    const shot = entry.sections[Number(b.id.slice(1)) - 1]?.kind !== 'table' && b.id.startsWith('s');
+    const shot = ['single', 'pair'].includes(entry.sections[Number(b.id.slice(1)) - 1]?.kind);
+    if (!shot && b.height > PAGE_H) errors.push(`${lang} ${b.id}: split the content to fit a ${PAGE_H}px page`);
     if (shot && b.height > PAGE_H) (withPdf ? errors : warnings).push(`${lang} ${b.id}: ${Math.round(b.height)}px is taller than a ${PAGE_H}px page; crop its screenshots in capture.mjs or split the section`);
   }
   if (!args.includes('--no-png')) {
     for (const [i, p] of pages.entries()) {
       const [first, last] = [p.blocks[0], p.blocks.at(-1)];
       const file = join(dir, 'album', `${String(i + 1).padStart(2, '0')}-${name(p.blocks.map((b) => b.id))}.png`);
-      await page.screenshot({ path: file, fullPage: true, clip: { x: first.x, y: first.y, width: first.width, height: last.y + last.height - first.y } });
+      // Round inward in the padding so fractional device pixels cannot pick up the next header.
+      await page.screenshot({ path: file, fullPage: true, clip: { x: first.x, y: Math.ceil(first.y), width: first.width, height: Math.floor(last.y + last.height) - Math.ceil(first.y) - 1 } });
       written.push(file);
     }
   }

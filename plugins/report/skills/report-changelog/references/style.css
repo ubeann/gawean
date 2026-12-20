@@ -1,107 +1,99 @@
-/* Stylesheet for a before/after change report, inlined by render.mjs.
-   One layout for both outputs: body.album is the page the album images are cut from; body.album.pdf prints it,
-   one album image per PDF page, so the PDF keeps the album's scale instead of re-flowing into a narrower page.
-   Swap the palette to the product's; keep the before/after colours distinct and the page rules. */
+/* One measure for the album and print. Only comparisons use red and green. */
 :root {
-  --bg: #f6f7f9; --card: #ffffff; --ink: #111827; --muted: #6b7280; --line: #e5e7eb;
-  --before: #b91c1c; --before-bg: #fef2f2; --after: #047857; --after-bg: #ecfdf5; --accent: #1d4ed8;
+  --bg: #fff; --card: #f2f5fa; --ink: #142440; --muted: #475970; --line: #c6d1e0;
+  --accent: #244ab4; --ask: #804000; --paper: #fff3d9;
+  --before: #a41e2b; --before-bg: #fff1f2; --after: #006443; --after-bg: #e4f9ef;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 -apple-system, "Segoe UI", Inter, system-ui, sans-serif; }
-.page { width: 1400px; padding: 48px 56px 56px; }
-
-/* Cover: what changed in one look. */
-header.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 28px; }
-/* The type badge: what kind of change, readable at a glance in a chat. */
-.badge { display: inline-block; margin-right: 10px; padding: 3px 9px; border-radius: 999px; letter-spacing: .06em; vertical-align: 1px; }
-.t-fix { color: var(--before); background: var(--before-bg); }
-.t-feature { color: var(--after); background: var(--after-bg); }
-.t-ui { color: var(--accent); background: #eff4ff; }
-.t-copy { color: #374151; background: #eceef1; }
-.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
-h1 { font-size: 38px; line-height: 1.1; margin: 0; letter-spacing: -.02em; }
-h1 .old { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 2px; font-weight: 600; }
-h1 .arrow { color: var(--muted); font-weight: 400; margin: 0 10px; }
-.meta { text-align: right; font-size: 14px; color: var(--muted); line-height: 1.6; white-space: nowrap; }
-.meta b { color: var(--ink); font-weight: 600; }
-.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 36px; }
-.summary div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
-.summary b { display: block; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
-
-/* One section per screen or per group of off-screen text. */
-section.sec { margin-bottom: 40px; background: var(--bg); }
-.crumb { display: none; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
-h2 { font-size: 22px; margin: 0 0 4px; }
-/* Section number: an ink disc, white digit (17:1), so it never competes with the before/after colours. */
-h2 span { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px; margin-right: 10px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; font-variant-numeric: tabular-nums; vertical-align: 2px; }
-.where { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
-/* render.mjs stacks a pair whose screenshots would shrink side by side. */
-.pair.stack { grid-template-columns: 1fr; gap: 14px; }
-figure.shot { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 6px; margin: 12px 12px 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 32px/1.32 -apple-system, "Segoe UI", system-ui, sans-serif; overflow-wrap: anywhere; }
+.page { width: 1288px; margin: auto; }
+.cover, .sec { padding: 36px 44px; border-top: 7px solid var(--accent); }
+h1, h2, h3, p, figure { margin: 0; }
+h1, h2 { line-height: 1.12; letter-spacing: -.025em; }
+h1 { font-size: 68px; margin: 22px 0; }
+h1 .old { text-decoration: line-through; }
+.arrow { margin: 0 16px; }
+.head { padding: 40px 44px; margin: -36px -44px 28px; background: var(--ink); color: var(--bg); }
+.eyebrow, .index, h3, .tag { color: var(--accent); font-size: 26px; font-weight: 700; }
+.eyebrow { color: inherit; }
+.badge, .index b { display: inline-block; background: var(--accent); color: var(--bg); padding: 5px 14px; margin-right: 20px; }
+.meta { font-size: 24px; }
+.summary > div, nav div { display: grid; grid-template-columns: 29% 1fr; gap: 20px; border-bottom: 2px solid var(--line); padding: 14px 0; font-size: 29px; }
+.summary > div > b:first-child, nav b { color: var(--accent); }
+nav { margin-top: 28px; }
+nav div { grid-template-columns: 62px 1fr 30%; align-items: baseline; padding: 10px 0; }
+nav strong { text-align: right; color: var(--muted); font-size: 24px; }
+.footnote, .ask { background: var(--card); padding: 20px 24px; margin-top: 26px; font-size: 28px; }
+.foot { display: none; }
+.index { display: flex; align-items: center; }
+.index small { margin-left: auto; color: var(--muted); }
+h2 { font-size: 48px; margin: 16px 0 12px; }
+.where { font-size: 26px; color: var(--muted); }
+.pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+.pair.stack { grid-template-columns: 1fr; }
+.shot { margin-top: 24px; }
+.tag { display: block; padding: 6px 14px; }
 .tag.b { color: var(--before); background: var(--before-bg); }
 .tag.a { color: var(--after); background: var(--after-bg); }
-.shot img { display: block; width: 100%; padding: 12px; }
-ul.changes, ol.steps { margin: 14px 0 0; padding: 0 0 0 20px; line-height: 1.65; }
-code { font: 13px ui-monospace, Menlo, monospace; background: #eef0f3; padding: 1px 5px; border-radius: 4px; }
-table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); font-size: 14.5px; }
-th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.45; }
-th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: #fafafa; }
-td:first-child { color: var(--muted); width: 26%; }
-td.o { color: var(--before); width: 33%; }
-td.n { color: var(--after); font-weight: 500; }
-tr:last-child td { border-bottom: 0; }
-
+.shot img { display: block; width: 100%; margin: auto; outline: 2px solid var(--line); }
+.instructions { margin-top: 30px; }
+.steps, .changes { max-width: 1090px; margin: 18px 0 0; padding-left: 48px; }
+.steps li, .changes li { padding-left: 10px; margin-top: 12px; }
+li::marker { color: var(--accent); font-weight: 700; }
+.ask { border-left: 8px solid var(--ask); background: var(--paper); color: var(--ask); font-size: 32px; }
+code { font: .9em ui-monospace, Menlo, monospace; background: var(--card); }
+table { margin-top: 28px; width: 100%; border-collapse: collapse; font-size: 28px; }
+th, td { text-align: left; padding: 18px 14px; border-bottom: 2px solid var(--line); vertical-align: top; }
+th { background: var(--ink); color: var(--bg); font-size: 25px; }
+td.o { color: var(--before); }
+td.n { color: var(--after); font-weight: 600; }
+.worksheet { table-layout: fixed; }
+.worksheet th:first-child { width: 9%; }
+.worksheet th:last-child { width: 25%; }
+.worksheet td:last-child, .answer { background: var(--paper); color: var(--ask); }
+.worksheet td:first-child, article > b { color: var(--accent); font-weight: 700; }
+article { display: grid; grid-template-columns: 9% 1fr 30%; gap: 16px; border-bottom: 2px solid var(--line); padding: 20px 0; font-size: 28px; }
+.answer { padding: 12px; min-height: 110px; }
 /* Context: the backtrack record and its evidence. In README.md always; in an output only with --context.
    The story reads down the left at a readable measure; the facts sit in cards on the right. */
-.ctx-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 16px; }
-.ctx h4 { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
-.ctx h3 { font-size: 17px; margin: 28px 0 10px; }
+.ctx { font-size: 24px; }
+.ctx-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 16px; }
+.ctx h4 { margin: 0 0 6px; font-size: 21px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.ctx h3 { font-size: 21px; margin: 28px 0 10px; }
 .ctx .block { margin-bottom: 22px; }
 .ctx .block p { margin: 0; max-width: 68ch; }
 .ctx ul { margin: 0; padding-left: 18px; }
 .ctx ul.ticks { list-style: none; padding: 0; }
-.ctx ul.ticks li { padding-left: 24px; position: relative; }
-.ctx ul.ticks li::before { content: "✓"; position: absolute; left: 2px; color: var(--after); font-weight: 700; }
+.ctx ul.ticks li { padding-left: 32px; position: relative; }
+.ctx ul.ticks li::before { content: "✓"; position: absolute; left: 2px; color: var(--accent); font-weight: 700; }
 .muted { color: var(--muted); }
 .decision { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; }
 .decision p { margin: 0; }
 .decision .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 8px; }
-.chip { font-size: 14px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
-.chip.yes { color: var(--after); background: var(--after-bg); }
-.chip.no { color: var(--muted); background: #eef0f3; text-decoration: line-through; text-decoration-color: #b6bcc6; }
-.decision .why { font-size: 14px; color: var(--muted); }
+.chip { font-size: 21px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+.chip.yes { color: var(--accent); background: var(--card); }
+.chip.no { color: var(--muted); background: var(--card); text-decoration: line-through; text-decoration-color: var(--ask); }
+.decision .why { font-size: 21px; color: var(--muted); }
 .decision .why b { color: var(--ink); }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
-.card p { margin: 0; font-size: 14px; }
-.card dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; font-size: 14px; }
+.card p { margin: 0; font-size: 21px; }
+.card dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; font-size: 21px; }
 .card dt { color: var(--muted); }
 .card dd { margin: 0; min-width: 0; }
-.card code { font-size: 12.5px; overflow-wrap: anywhere; }
+.card code { font-size: 21px; overflow-wrap: anywhere; }
 .card code.file { display: block; width: fit-content; max-width: 100%; margin-bottom: 4px; }
-ul.source { list-style: none; padding: 0; font-size: 14px; }
+ul.source { list-style: none; padding: 0; font-size: 21px; }
 ul.source li { margin-bottom: 8px; overflow-wrap: anywhere; }
-ul.source .muted { display: block; font-size: 13px; }
-.pill { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #374151; background: #eceef1; padding: 2px 7px; border-radius: 5px; margin-right: 8px; }
-.open { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 4px 20px 0; margin-top: 8px; }
-.open h3 { color: #92400e; margin: 14px 0 10px; }
+ul.source .muted { display: block; font-size: 21px; }
+.pill { display: inline-block; font-size: 21px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ask); background: var(--card); padding: 2px 7px; border-radius: 5px; margin-right: 8px; }
+.open { background: var(--card); border: 1px solid var(--card); border-radius: 10px; padding: 4px 20px 0; margin-top: 8px; }
+.open h3 { color: var(--ask); margin: 14px 0 10px; }
 .open-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 28px; }
-.open h4 { color: #92400e; }
-.evidence { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.open h4 { color: var(--ask); }
+.evidence { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 .evidence figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; break-inside: avoid; }
 .evidence img { display: block; max-width: 100%; max-height: 520px; margin: 0 auto; }
-.evidence figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
-
-footer.foot, .footnote { margin-top: 28px; font-size: 13.5px; color: var(--muted); line-height: 1.6; border-top: 1px solid var(--line); padding-top: 16px; }
-.footnote { display: none; margin-top: 0; }
-
-/* Album: sections sit flush so render.mjs can cut runs of them into images; each carries a crumb naming the report,
-   and the cover carries the footer line. */
-body.album .crumb { display: block; }
-body.album .footnote { display: block; }
-body.album footer.foot { display: none; }
-body.album .cover, body.album section.sec { margin: 0; padding: 36px 44px 28px; }
+.evidence figcaption { font-size: 21px; color: var(--muted); margin-top: 8px; }
 
 /* PDF: the album page printed; render.mjs sets the @page size and marks the first block of each page. */
 body.pdf .page-start { break-before: page; }
@@ -117,6 +109,12 @@ body.pdf .card, body.pdf .decision, body.pdf .open, body.pdf .ctx .block { break
 .commit span { min-width: 0; overflow-wrap: anywhere; }
 .dir { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline; margin-bottom: 5px; }
 .dir code { justify-self: start; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dir .muted { font-size: 13px; white-space: nowrap; }
+.dir .muted { font-size: 21px; white-space: nowrap; }
 .card.wide { margin: 4px 0 14px; }
 .scope-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+.dense .steps, .dense .changes, .dense .ask { font-size: 28px; line-height: 1.25; }
+.dense .steps { max-width: 1160px; }
+.dense li { margin-top: 8px; }
+.ctx > .block:has(.decision) { columns: 2; column-gap: 20px; }
+.ctx > .block h4 { column-span: all; }
+.decision { break-inside: avoid; }

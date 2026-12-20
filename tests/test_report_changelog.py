@@ -41,11 +41,17 @@ def entry(bullet="The total shows **Rp 0** when the form is empty", title="Total
                 "title": "Billing settlement", "rows": [["Total", "undefined", "Rp 0"]], "bullets": [bullet]}}}]}
 
 
-def render(data, *args):
+def render(data, *args, size=(1200, 400), png=False):
     with tempfile.TemporaryDirectory() as tmp:
         Path(tmp, "changelog.json").write_text(json.dumps(data))
-        out = subprocess.run(["node", str(RENDER), tmp, "--no-png", *args], capture_output=True, text=True, cwd=tmp, timeout=120)
+        Path(tmp, "shot.svg").write_text(
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{size[0]}" height="{size[1]}"/>')
+        flags = [] if png else ["--no-png"]
+        out = subprocess.run(["node", str(RENDER), tmp, *flags, *args], capture_output=True, text=True, cwd=tmp, timeout=120)
         page = Path(tmp, "out", "en", "empty-total-en.html")
+        out.heights = [int.from_bytes(f.read_bytes()[20:24], "big") for f in page.parent.glob("album/*.png")]
+        record = Path(tmp, "README.md")
+        out.record = record.read_text() if record.exists() else ""
         return out, page.read_text() if page.exists() else None
 
 
@@ -64,6 +70,15 @@ class Refused(unittest.TestCase):
         self.assertIsNone(page)
 
 
+    def test_questions_require_current_behavior_and_a_list_of_options(self):
+        data = entry()
+        data["sections"] = [{"kind": "questions", "text": {"en": {
+            "title": "Decide", "questions": [{"code": "A", "question": "When?", "options": "Now"}]}}}]
+        out, _ = render(data)
+        self.assertIn("code, question and current", out.stderr)
+        self.assertIn("options must be a list", out.stderr)
+
+
 class Rendered(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -76,6 +91,65 @@ class Rendered(unittest.TestCase):
         out, page = render(entry(bullet="The total no longer shows **undefined** when the form is empty"))
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertIn("no longer shows <b>undefined</b>", page)
+
+
+    def test_feature_index_labels_and_coded_requests(self):
+        data = entry()
+        data["type"] = "feature"
+        data["sections"].insert(0, {"kind": "single", "shot": "shot.svg", "tag": "Setup",
+                                    "text": {"en": {"title": "Start", "role": "Sales & support",
+                                                    "steps": ["Save", "Please confirm (A): Ready?"]}}})
+        data["sections"][1]["text"]["en"].update(confirm="B · Which **label**?")
+        out, page = render(data, "--pdf")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("<nav>", page)
+        self.assertEqual(page.count("Sales &amp; support · Setup"), 2)
+        self.assertIn('<ol class="steps"><li>Save</li></ol>', page)
+        self.assertIn('<aside class="ask">Please confirm (A): Ready?', page)
+        self.assertIn("<b>Please confirm</b> · B · Which <b>label</b>?", page)
+        self.assertNotIn('class="crumb"', page)
+        self.assertIn('<td class="o">', page)
+
+    def test_worksheet_and_questions_in_html_and_record(self):
+        data = entry()
+        data["sections"][0]["text"]["en"].update(columns=["Kode", "Prompt", "Now", "Reply"],
+                                                 rows=[["A", "When?", "Today", ""]])
+        data["sections"].append({"kind": "questions", "text": {"en": {
+            "title": "Choose", "questions": [{"code": "B", "question": "Which?", "current": "A & B",
+                                              "recommendation": "Either", "options": ["A", "B"]}]}}})
+        out, page = render(data, "--pdf")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertNotIn("<nav>", page)
+        self.assertIn('<table class="worksheet">', page)
+        self.assertIn("Today · A &amp; B", page)
+        self.assertIn("Recommendation</b> · Either", page)
+        self.assertIn("□ B", page)
+        self.assertIn("- [ ] B", out.record)
+        self.assertIn("Recommendation · Either", out.record)
+
+    def test_long_lists_and_context_paginate_within_album_limits(self):
+        data = entry()
+        data["sections"][0]["text"]["en"]["rows"] *= 40
+        data["sections"].append({"kind": "questions", "text": {"en": {
+            "title": "Choose", "questions": [{"code": str(i), "question": "When?", "current": "Today"}
+                                             for i in range(20)]}}})
+        data["context"] = {"background": "A sentence. " * 160, "risks": ["A risk. " * 340]}
+        out, _ = render(data, "--context", "--pdf", png=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        for part in ("1-2.png", "2-2.png", "context-2.png"):
+            self.assertIn(part, out.stdout)
+        self.assertTrue(out.heights)
+        self.assertLessEqual(max(out.heights), 2970)
+
+    def test_tall_shot_fits_but_impossible_sizes_still_fail(self):
+        data = entry()
+        data["sections"] = [{"kind": "single", "shot": "shot.svg", "text": {"en": {"title": "Review"}}}]
+        out, _ = render(data, "--pdf", size=(2000, 3400))
+        self.assertEqual(out.returncode, 0, out.stderr)
+        for size, error in [((2000, 7000), "taller than"), ((6000, 500), "captured size")]:
+            out, _ = render(data, "--pdf", size=size)
+            self.assertEqual(out.returncode, 1)
+            self.assertIn(error, out.stderr)
 
 
 if __name__ == "__main__":
