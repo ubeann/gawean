@@ -1,6 +1,6 @@
 ---
 name: ui-slice
-description: Rebuild or polish one page or flow of an existing app as a slice, which is one thread and one pull request built in units the owner sees one at a time. Use when improving an app's UI page by page, when the owner names the next page or part to improve, or when a redesign is split by flow. Setting the direction and DESIGN.md is design-direction; auditing a flow without changing it is ux-behaviour-audit; a stakeholder's before and after album is report-changelog; screens for a product with no UI yet are the impeccable skill.
+description: Rebuild or polish one page or flow of an existing app as a slice, which is one thread and one pull request built in units the owner sees one at a time. Use when improving an app's UI page by page, when the owner names the next page or part to improve, when the owner accepts a UX audit's fixes, when the screens of a feature still on its branch need polish, or when a redesign is split by flow. Setting the direction and DESIGN.md is design-direction; auditing a flow without changing it is ux-behaviour-audit; a stakeholder's before and after album is report-changelog; screens for a product with no UI yet are the impeccable skill.
 ---
 
 # UI slice
@@ -32,7 +32,9 @@ A thread holds one slice. In a thread that has already shipped one, give the nex
 
 Start the branch from the default branch's head in the thread's own checkout and do the work there, with the edit tools. The scratchpad holds throwaway files, and a second worktree only for reading a base commit. Copy `references/template.md` into the records folder as the slice's record, fill its Task line with the one task the slice serves, and add the slice's row to the index.
 
-Done when the branch starts at the default branch's head and the index links a record whose Task line is filled.
+A **joined slice** polishes the screens of a feature that is still on its own branch, with its pull request open or not yet opened. It stays on that branch and in the thread that built the feature: its units are commits on top of the feature's, its record and index row are committed there, and **before** is the feature's screens as they stand. Every later step runs as written.
+
+Done when the branch starts at the default branch's head, or is the feature's branch for a joined slice, and the index links a record whose Task line is filled.
 
 ### 2. Show the page and take the brief
 
@@ -94,7 +96,7 @@ Set the record's Status to `reviewed` and check it:
 python3 <skill-dir>/references/check_slice.py <record> --index <index file>
 ```
 
-With a ship grant, do what it allows in one go. Without one, ask once for all of it in a single question: push, open the draft, merge when the checks are green. The pull request's body carries the gate table and the Review line. Once the pull request exists, write its link into the record, set Status to `shipped`, run the check again and push that commit before the merge. A stakeholder who needs the before and after as an album gets it from the `report-changelog` skill, which ships in this marketplace's `report` plugin.
+With a ship grant, do what it allows in one go. Without one, ask once for all of it in a single question: push, open the draft, merge when the checks are green. The pull request's body carries the gate table and the Review line; a joined slice adds them to the feature's pull request. Once the pull request exists, write its link into the record, set Status to `shipped`, run the check again and push that commit before the merge. A stakeholder who needs the before and after as an album gets it from the `report-changelog` skill, which ships in this marketplace's `report` plugin.
 
 Done when `check_slice.py` exits 0 on a `shipped` record, the pull request is in the state the grant or the owner's answer allows, and the index row shows that state.
 

@@ -264,6 +264,16 @@
   "prompt": "Design the first screens for a brand-new app that has no UI yet."
  },
  {
+  "skill": "ui-slice",
+  "kind": "fire",
+  "prompt": "Yes, apply all the UI improvements from the UX audit to the order page on the feat/billing branch."
+ },
+ {
+  "skill": "ui-slice",
+  "kind": "fire",
+  "prompt": "Next, give me a full page screenshot of the Trip Done modal on the feature branch and tell me what you would improve before I adjust it."
+ },
+ {
   "skill": "ux-behaviour-audit",
   "kind": "fire",
   "prompt": "Do a UX audit of our signup flow at https://app.example.com/signup"
@@ -284,6 +294,12 @@
   "kind": "miss",
   "neighbour": "design-direction",
   "prompt": "Check whether our screens still use consistent spacing and colour tokens."
+ },
+ {
+  "skill": "ux-behaviour-audit",
+  "kind": "miss",
+  "neighbour": "ui-slice",
+  "prompt": "The audit report for our checkout page is done. Build its fixes into the page, one part at a time, and show me each part."
  },
  {
   "skill": "video-context",

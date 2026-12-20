@@ -1,13 +1,13 @@
 ---
 name: ux-behaviour-audit
-description: Audit a UI by how users behave on it. Use when asked for a UX audit, a usability review of a flow, the edge cases of a behaviour, or why users hesitate or drop off, from screenshots, a live URL, frontend code or a native app. Visual polish is the impeccable skill; brand and token drift across screens is the design-direction skill; a report file to keep is the report-web skill.
+description: Audit a UI by how users behave on it. Use when asked for a UX audit, a usability review of a flow, the edge cases of a behaviour, or why users hesitate or drop off, from screenshots, a live URL, frontend code or a native app. Visual polish is the impeccable skill; brand and token drift across screens is the design-direction skill; building the fixes into the owner's app is the ui-slice skill; a report file to keep is the report-web skill.
 ---
 
 # UX behaviour audit
 
 A screen is judged by what it asks of the person using it. Every element asks the user a **question**, and the audit's unit is that question: what the user must decide, read, tap, doubt, or remember to get through one **task**. A screen can look simpler while making the decision harder, because the work moved onto the user. The audit finds where that happened, says which behaviour it blocks, and names the change that would move the screen up one level.
 
-The audit edits nothing. Fixes are a follow-up the user asks for after reading the report; `references/evidence.md` is how to ship them. `<skill-dir>` below is the folder holding this file.
+The audit edits nothing. Fixes are a follow-up the user asks for after reading the report, and they leave by one of two doors. Fixes the owner wants built into their own page or flow go to the `ui-slice` skill, which places every finding of the report in a unit and gates each one. Fixes offered to someone else's product, one pull request per finding, ship by `references/evidence.md`. `<skill-dir>` below is the folder holding this file.
 
 ## Steps
 
