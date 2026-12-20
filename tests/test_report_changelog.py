@@ -5,6 +5,7 @@ require playwright-core (from NODE_PATH, e.g. NODE_PATH=<folder>/node_modules) a
 (installed, or $CHROME_PATH), and skip otherwise. The tests of entries the gates refuse need only node.
 """
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -42,6 +43,46 @@ await page.evaluate(() => document.body.classList.add('pdf'));
 console.log(JSON.stringify({ width, album, pdf: await box() }));
 await browser.close();
 """
+
+# A stand-in app: /login sets a cookie from the email, every other page says who is looking at which path.
+APP = """
+import http from 'node:http';
+const page = (res, html) => { res.setHeader('Content-Type', 'text/html'); res.end(html); };
+http.createServer((req, res) => {
+  const who = decodeURIComponent(/who=([^;]+)/.exec(req.headers.cookie ?? '')?.[1] ?? 'nobody');
+  if (req.url !== '/login') return page(res, `<main>${who} sees ${req.url}</main>`);
+  if (req.method !== 'POST') return page(res, '<form method="post"><input type="email" name="email">'
+    + '<input type="password" name="password"><button type="submit">Go</button></form>');
+  let body = '';
+  req.on('data', (chunk) => { body += chunk; }).on('end', () => {
+    const email = encodeURIComponent(new URLSearchParams(body).get('email'));
+    res.writeHead(302, { 'Set-Cookie': `who=${email}`, Location: '/' }).end();
+  });
+}).listen(0, '127.0.0.1', function () { console.log(this.address().port); });
+"""
+
+
+def swap(text, start, end, new):
+    """text with the span from `start` up to `end` replaced by new."""
+    i = text.index(start)
+    return text[:i] + new + text[text.index(end, i):]
+
+
+def capture(tmp, screens, seed=None, logins=None, app=None):
+    """Run the capture.mjs template in tmp with these SCREENS, and with `seed` (the ids SEED.up prints) a
+    seed whose `down` leaves tmp/down.txt behind."""
+    script = swap(RENDER.with_name("capture.mjs").read_text(), "const SCREENS =", "const fail =",
+                  f"const SCREENS = {screens};\n")
+    if seed is not None:
+        Path(tmp, "up.mjs").write_text(f"console.log('seeding');\nconsole.log({json.dumps(json.dumps(seed))});\n")
+        Path(tmp, "down.mjs").write_text("import { writeFileSync } from 'node:fs';\nwriteFileSync(process.argv[2], '');\n")
+        up, down = f"node {Path(tmp, 'up.mjs')}", f"node {Path(tmp, 'down.mjs')} {Path(tmp, 'down.txt')}"
+        script = script.replace("  up: '',\n  down: '',", f"  up: {json.dumps(up)},\n  down: {json.dumps(down)},")
+    if logins:
+        script = swap(script, "const LOGINS =", "\n\n", f"const LOGINS = {json.dumps(logins)};")
+    Path(tmp, "capture.mjs").write_text(script)
+    env = {**os.environ, "APP_URL": app} if app else None
+    return subprocess.run(["node", "capture.mjs", "after"], cwd=tmp, capture_output=True, text=True, timeout=120, env=env)
 
 
 def chrome_missing():
@@ -98,6 +139,39 @@ class Refused(unittest.TestCase):
         out, _ = render(data)
         self.assertIn("code, question and current", out.stderr)
         self.assertIn("options must be a list", out.stderr)
+
+
+@unittest.skipUnless(shutil.which("node"), "node is not installed")
+class CaptureRefused(unittest.TestCase):
+    """capture.mjs refuses a screen whose rows or login it cannot name, before any browser starts."""
+
+    SHOT = "locate: (page) => page.locator('main'), expect: {after: 'sees'}"
+
+    def test_a_screen_that_names_no_seed_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = capture(tmp, f"[{{name: 'list', path: '/orders', {self.SHOT}}}]")
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("list: name the seeded record it shows", out.stderr)
+
+    def test_a_seed_the_command_did_not_print_fails_and_is_removed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = capture(tmp, f"[{{name: 'order', seed: 'order', path: '/orders/1', {self.SHOT}}}]", seed={"invoice": 7})
+            removed = Path(tmp, "down.txt").exists()
+        self.assertEqual(out.returncode, 1)
+        self.assertIn('order: SEED.up printed no "order"', out.stderr)
+        self.assertTrue(removed)
+
+    def test_a_named_seed_without_a_seed_command_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = capture(tmp, f"[{{name: 'order', seed: 'order', path: '/orders/1', {self.SHOT}}}]")
+        self.assertEqual(out.returncode, 1)
+        self.assertIn('order: shows the seed "order" but SEED.up is empty', out.stderr)
+
+    def test_a_role_without_a_login_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = capture(tmp, f"[{{name: 'bill', as: 'finance', seed: false, path: '/bill', {self.SHOT}}}]")
+        self.assertEqual(out.returncode, 1)
+        self.assertIn('bill: LOGINS has no login for the role "finance"', out.stderr)
 
 
 class Rendered(unittest.TestCase):
@@ -165,9 +239,9 @@ class Rendered(unittest.TestCase):
     def test_capture_flags_a_table_clipped_inside_the_target(self):
         template = RENDER.with_name("capture.mjs").read_text()
         start = template.index("const SCREENS =")
-        end = template.index("const require =", start)
+        end = template.index("const fail =", start)
         screens = """const SCREENS = [{
-          name: 'guide', locate: page => page.locator('main'), expect: {after: 'Guide'},
+          name: 'guide', seed: false, locate: page => page.locator('main'), expect: {after: 'Guide'},
           url: 'data:text/html,<main><div style="width:120px;overflow:auto"><table style="width:500px"><tr><td>Guide</td></tr></table></div></main>'
         }];"""
         with tempfile.TemporaryDirectory() as tmp:
@@ -175,6 +249,30 @@ class Rendered(unittest.TestCase):
             out = subprocess.run(["node", "capture.mjs", "after"], cwd=tmp, capture_output=True, text=True, timeout=60)
             self.assertEqual(out.returncode, 0, out.stderr)
             self.assertIn("guide: table extends beyond", out.stderr)
+
+    def test_each_role_shoots_its_seeded_screen_and_the_seed_is_removed(self):
+        screens = """[
+          {name: 'ops', seed: 'order', path: (ids) => `/orders/${ids.order}`,
+           locate: (page) => page.locator('main'), expect: {after: 'ops@example.test sees /orders/42'}},
+          {name: 'finance', as: 'finance', seed: 'order', path: (ids) => `/orders/${ids.order}/bill`,
+           locate: (page) => page.locator('main'), expect: {after: 'finance@example.test sees /orders/42/bill'}},
+        ]"""
+        logins = {role: {"email": f"{role}@example.test", "password": "secret"} for role in ("ops", "finance")}
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "app.mjs").write_text(APP)
+            app = subprocess.Popen(["node", "app.mjs"], cwd=tmp, stdout=subprocess.PIPE, text=True)
+            try:
+                url = f"http://127.0.0.1:{app.stdout.readline().strip()}"
+                out = capture(tmp, screens, seed={"order": 42}, logins=logins, app=url)
+            finally:
+                app.kill()
+                app.wait()
+                app.stdout.close()
+            shots = sorted(f.name for f in Path(tmp, "shots", "after").glob("*.png"))
+            removed = Path(tmp, "down.txt").exists()
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(shots, ["finance.png", "ops.png"])
+        self.assertTrue(removed)
 
     def test_header_and_section_rules_reach_the_pdf_page_edge(self):
         out, page = render(entry(), "--pdf")

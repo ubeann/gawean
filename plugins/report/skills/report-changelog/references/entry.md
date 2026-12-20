@@ -7,6 +7,7 @@ docs/changelog/
   2026-11-07-shipment-lines/
     changelog.json      the source: context, copy per language, screenshot paths
     capture.mjs         the screens and the states that prove the change, re-runnable
+    seed.*              builds the records the screens show and removes them; capture.mjs runs it around the shots
     shots/before/*.png  captured before the first edit
     shots/after/*.png   the same script after the change
     evidence/*.png      what the request came with: chat screenshots, error pages, what the PIC saw

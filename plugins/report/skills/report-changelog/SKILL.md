@@ -14,8 +14,8 @@ Two readers, two records. The **outputs** go to the stakeholder and show only th
 The project's agent doc names these, or you add them:
 
 - the app URL and how to start it;
-- a seeded login for screenshots;
-- a seeded record in each state a screen needs (a seeder or factory state), so a capture never edits real rows;
+- a seeded login for each role a report shows, with the permissions that role's screens need;
+- the **seed**: one command that builds a record in each state a screen needs and prints their ids, and one that removes them, so a capture never edits real rows and leaves none behind;
 - `playwright-core` installed somewhere the scripts can run from (a dev dependency, or the scratchpad);
 - the reader's languages, e.g. "PIC reports: Indonesian; app text stays English".
 
@@ -31,7 +31,7 @@ Done when the screen list covers every file that renders a changed string, every
 
 ### 2. Capture the before
 
-Copy `references/capture.mjs` into the entry and fill in one `SCREENS` entry per screen: its path, the action that brings it into the state to show, the element to crop, and the text that proves the crop holds the change. App screens keep the template's 1440 px viewport; a printed document (an invoice, a PDF template rendered to HTML) gets its paper size in `viewport`, so the shot shows the page as it prints. Run `node capture.mjs before` before your first edit. If the before state is already gone, run it against a worktree checked out at the parent commit.
+Copy `references/capture.mjs` into the entry and fill in `LOGINS` and `SEED` from the agent doc and one `SCREENS` entry per screen: the role that opens it, the seeded record it shows, its path, the action that brings it into the state to show, the element to crop, and the text that proves the crop holds the change. A state the seed does not build yet goes into the seed first, so every later capture shows it again; a project with no seeder gets the entry's own `seed` file. The script refuses a screen that names no seed. App screens keep the template's 1440 px viewport; a printed document (an invoice, a PDF template rendered to HTML) gets its paper size in `viewport`, so the shot shows the page as it prints. Run `node capture.mjs before` before your first edit. If the before state is already gone, run it against a worktree checked out at the parent commit.
 
 Done when `shots/before/` has one PNG per screen and the script exited 0.
 
