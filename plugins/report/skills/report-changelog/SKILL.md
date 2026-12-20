@@ -39,13 +39,15 @@ Done when `shots/before/` has one PNG per screen and the script exited 0.
 
 Make the change. Run `node capture.mjs after` with the same script, viewport and seeded records, so each pair differs only by the change. A feature captures its new screens here as `single` sections.
 
-Done when every before has an after of the same name, and every crop passed its text check.
+Done when every before has an after of the same name, and every crop passed its text check, and the raw PNGs show complete labels and clean edges. For clipped tables, capture the relevant columns or widen the viewport. For a modal, locate its inner panel and check the bottom edge for backdrop pixels.
 
 ### 4. Write the copy
 
-Fill `head` and each section's `text` for every language in `langs`: a title, at most three summary cards, a section per screen with its breadcrumb and bullets, one `table` section for wording no screenshot shows, and a footer that says what did not change. The footer is the line a PIC looks for. The app's own words stay in the app's language in every locale, in `**bold**`.
+Fill `head` and each section's `text` for every language in `langs`: a title, at most three summary points, a section per screen with its breadcrumb and bullets, one `table` section for wording no screenshot shows, and a footer that says what did not change. The footer is the line a PIC looks for. The app's own words stay in the app's language in every locale, in `**bold**`.
 
-Done when every language has a head and text for every section.
+Order feature screens by task and name the acting role at each handoff. Separate requests for confirmation from instructions. For several decisions, use the coded questions in `references/entry.md`.
+
+Done when every language covers every section in the same order and each coded prompt matches its question.
 
 ### 5. Render and look
 

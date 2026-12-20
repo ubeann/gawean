@@ -31,20 +31,25 @@ The changelog line links the entry and the PR:
 |---|---|
 | `slug`, `date` | the folder name's parts; `date` is `YYYY-MM-DD`, the day the change shipped |
 | `project`, `module` | the eyebrow; the product's own names, as the reader says them |
-| `type` | `copy`, `ui`, `fix` or `feature`; the cover's badge: grey, blue, red, green |
+| `type` | `copy`, `ui`, `fix` or `feature`; the cover badge |
 | `langs` | every language the reader needs, in order; the first one writes README.md unless `context.lang` says otherwise |
 | `context` | the backtrack record, in one language, written only into README.md; see below |
 | `head.<lang>` | `title` (a string, or `{old, new}` for a rename), `meta` (the screens it touches), `summary` (at most three `{label, text}` cards), `footer` (what did not change, in the reader's words) |
-| `sections[]` | one per screen, plus one table for text that is not on any screen |
+| `sections[]` | one per screen, plus any off-screen wording and questions |
 | `labels.<lang>` | overrides for the built-in `en` and `id` labels, or the labels of another language |
 
-A section is one of three kinds. The screenshot paths sit on the section, shared by every language; the words sit under `text.<lang>`:
+A section is one of four kinds. The screenshot paths sit on the section, shared by every language; the words sit under `text.<lang>`:
 
 | `kind` | Fields | Use for |
 |---|---|---|
 | `pair` | `before`, `after` | a screen that existed before: copy, UI and fix changes |
 | `single` | `shot`, optional `tag` | a screen that is new: a feature, with `steps` for how to reach and use it |
 | `table` | `text.<lang>.rows` as `[where, before, after]`, optional `columns` | wording in guides, messages and emails that no screenshot shows |
+| `questions` | `text.<lang>.questions` | decisions the reader needs to make |
+
+For a multi-section feature the cover lists every section in order with its title and role. Keep titles short. Set `text.<lang>.role` to whoever acts on that screen. A shared `tag` still appears beside the number, so use it for a stage or a shared label and give each role only once.
+
+For a decision on a screen, put the prompt in `text.<lang>.confirm` and keep `steps` for actions. When collecting answers together, start each prompt with the matching code and end the report with a `questions` section. Each item needs `code`, `question` and `current` (what happens today). Add `recommendation` only for a proposed answer and `options` as a list of tick labels when the choices are known. Each item leaves space for a written answer. Keep codes identical across languages. Use `where` for reply instructions.
 
 Any section takes `"break": true` to start a new album image and PDF page.
 

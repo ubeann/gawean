@@ -143,7 +143,9 @@
           "bullets": [
             "Field label: **Shipment Lines**, with a short explanation of what to enter",
             "Button: **Add Shipment Line**"
-          ]
+          ],
+          "role": "Billing team",
+          "confirm": "Q1 · Should the guide use the same label?"
         },
         "id": {
           "title": "Billing Settlement: sebelum ada baris yang diisi",
@@ -151,7 +153,9 @@
           "bullets": [
             "Label field: **Shipment Lines**, ditambah penjelasan singkat apa yang perlu diisi",
             "Tombol: **Add Shipment Line**"
-          ]
+          ],
+          "role": "Tim penagihan",
+          "confirm": "Q1 · Apakah panduan perlu memakai nama yang sama?"
         }
       }
     },
@@ -178,6 +182,41 @@
               "Enter Vendor Line Items",
               "Enter Shipment Lines"
             ]
+          ]
+        }
+      }
+    },
+    {
+      "kind": "questions",
+      "text": {
+        "en": {
+          "title": "Guide wording",
+          "questions": [
+            {
+              "code": "Q1",
+              "question": "Which label should the guide use?",
+              "current": "The guide says Shipment Lines.",
+              "recommendation": "Keep the form and guide consistent.",
+              "options": [
+                "Shipment Lines",
+                "Vendor Lines"
+              ]
+            }
+          ]
+        },
+        "id": {
+          "title": "Istilah di panduan",
+          "questions": [
+            {
+              "code": "Q1",
+              "question": "Nama apa yang perlu dipakai di panduan?",
+              "current": "Panduan memakai Shipment Lines.",
+              "recommendation": "Samakan dengan nama di formulir.",
+              "options": [
+                "Shipment Lines",
+                "Vendor Lines"
+              ]
+            }
           ]
         }
       }
