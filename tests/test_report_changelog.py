@@ -103,8 +103,20 @@ def entry(bullet="The total shows **Rp 0** when the form is empty", title="Total
                 "title": "Billing settlement", "rows": [["Total", "undefined", "Rp 0"]], "bullets": [bullet]}}}]}
 
 
-def render(data, *args, size=(1200, 400), png=False):
-    with tempfile.TemporaryDirectory() as tmp:
+def asks(*codes):
+    """A questions section asking these codes."""
+    return {"kind": "questions", "text": {"en": {"title": "Choose", "questions": [
+        {"code": code, "question": f"What about {code}?", "current": "Undecided"} for code in codes]}}}
+
+
+def render(data, *args, size=(1200, 400), png=False, earlier=()):
+    """Render data as the entry `empty-total`; `earlier` holds entries beside it, as {folder name: data}."""
+    with tempfile.TemporaryDirectory() as root:
+        for name, old in dict(earlier).items():
+            Path(root, name).mkdir()
+            Path(root, name, "changelog.json").write_text(json.dumps(old))
+        tmp = Path(root, "empty-total")
+        tmp.mkdir()
         Path(tmp, "changelog.json").write_text(json.dumps(data))
         Path(tmp, "shot.svg").write_text(
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{size[0]}" height="{size[1]}"/>')
@@ -139,6 +151,44 @@ class Refused(unittest.TestCase):
         out, _ = render(data)
         self.assertIn("code, question and current", out.stderr)
         self.assertIn("options must be a list", out.stderr)
+
+
+@unittest.skipUnless(shutil.which("node"), "node is not installed")
+class LedgerRefused(unittest.TestCase):
+    """An entry that follows another keeps every question the earlier one left open."""
+
+    def follow(self, *sections, answers=(), earlier_answers=()):
+        old = entry()
+        old["sections"].append(asks("Q1", "Q2"))
+        old["context"] = {"answers": list(earlier_answers)}
+        data = entry()
+        data["sections"] += sections
+        data["context"] = {"follows": "2026-11-01-plan", "answers": list(answers)}
+        return render(data, earlier={"2026-11-01-plan": old})[0]
+
+    def test_an_open_question_neither_asked_again_nor_answered_fails(self):
+        out = self.follow(asks("Q1"))
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("Q2 is still open after 2026-11-01-plan", out.stderr)
+        self.assertNotIn("Q1 is still open", out.stderr)
+
+    def test_a_code_that_already_has_its_answer_cannot_be_asked_again(self):
+        out = self.follow(asks("Q1", "Q2"), earlier_answers=[{"code": "Q1", "answer": "Finance"}])
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("Q1 was answered in 2026-11-01-plan", out.stderr)
+
+    def test_an_answer_to_a_question_nobody_asked_fails(self):
+        out = self.follow(answers=[{"code": "Q1", "answer": "Yes"}, {"code": "Q2", "answer": "No"},
+                                   {"code": "Q9", "answer": "Maybe"}])
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("no question Q9 in this entry or the entries it follows", out.stderr)
+
+    def test_following_an_entry_that_is_not_there_fails(self):
+        data = entry()
+        data["context"] = {"follows": "2026-11-01-plan"}
+        out, _ = render(data)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("no entry 2026-11-01-plan beside empty-total", out.stderr)
 
 
 @unittest.skipUnless(shutil.which("node"), "node is not installed")
@@ -249,6 +299,37 @@ class Rendered(unittest.TestCase):
             out = subprocess.run(["node", "capture.mjs", "after"], cwd=tmp, capture_output=True, text=True, timeout=60)
             self.assertEqual(out.returncode, 0, out.stderr)
             self.assertIn("guide: table extends beyond", out.stderr)
+
+    def test_a_proposal_shows_today_beside_the_proposal_and_how_it_would_work(self):
+        data = entry()
+        data["type"] = "proposal"
+        data["sections"] = [
+            {"kind": "pair", "before": "shot.svg", "after": "shot.svg",
+             "text": {"en": {"title": "Order page", "role": "Finance", "steps": ["Finance approves"]}}},
+            {"kind": "single", "shot": "shot.svg", "text": {"en": {"title": "Flow"}}}]
+        out, page = render(data)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn('<span class="badge t-proposal">Proposal</span>', page)
+        self.assertIn('<figcaption class="tag b">Today</figcaption>', page)
+        self.assertIn('<figcaption class="tag a">Proposed</figcaption>', page)
+        self.assertIn("<h3>How it would work</h3>", page)
+        self.assertIn("<nav>", page)
+        self.assertNotIn("New", page.split("</style>")[1])
+        self.assertIn("| Today | Proposed |", out.record)
+
+    def test_the_record_keeps_open_and_answered_questions_across_entries(self):
+        old = entry()
+        old["sections"].append(asks("Q1", "Q2"))
+        data = entry()
+        data["sections"].append(asks("Q2", "L1"))
+        data["context"] = {"follows": "2026-11-01-plan",
+                           "answers": [{"code": "Q1", "answer": "Finance", "by": "Bunga", "date": "2026-12-18"}]}
+        out, _ = render(data, earlier={"2026-11-01-plan": old})
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("? still open: Q2, L1", out.stdout)
+        self.assertIn("**Follows** `2026-11-01-plan`", out.record)
+        self.assertIn("- `Q2` What about Q2? · asked in empty-total", out.record)
+        self.assertIn("- `Q1` What about Q1? **Finance** (Bunga, 2026-12-18)", out.record)
 
     def test_each_role_shoots_its_seeded_screen_and_the_seed_is_removed(self):
         screens = """[

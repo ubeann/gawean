@@ -9,7 +9,7 @@
 // one album image and one PDF page, so the PDF reads exactly like the album.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join, resolve, dirname } from 'node:path';
+import { join, resolve, dirname, basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { homedir } from 'node:os';
 
@@ -25,7 +25,7 @@ const withPdf = args.includes('--pdf');
 const withContext = args.includes('--context');
 const langs = (opt('--lang') ?? (entry.langs ?? []).join(',')).split(',').filter(Boolean);
 
-const TYPES = ['copy', 'ui', 'fix', 'feature'];
+const TYPES = ['copy', 'ui', 'fix', 'feature', 'proposal'];
 // The layout width in CSS px, close to the 1440 px viewport capture.mjs shoots at, so a screenshot shows near
 // its captured size. A page is A4-proportioned at that width: one album image (1.5x, so at most ~2970 px tall,
 // a size chat apps send sharp) and one PDF page. SHOT_DPR is capture.mjs's deviceScaleFactor.
@@ -40,7 +40,8 @@ const LABELS = {
   en: {
     flow: 'In this guide', confirm: 'Please confirm', current: 'Today', recommend: 'Recommendation', answer: 'Your answer',
     before: 'Before', after: 'After', now: 'New', where: 'Where', steps: 'How to use it', changes: 'Changes',
-    types: { copy: 'Copy update', ui: 'UI update', fix: 'Bug fix', feature: 'New feature' },
+    proposed: 'Proposed', planned: 'How it would work', follows: 'Follows', questions: 'Questions', answered: 'Answered', asked: 'asked in',
+    types: { copy: 'Copy update', ui: 'UI update', fix: 'Bug fix', feature: 'New feature', proposal: 'Proposal' },
     context: 'Context', background: 'Background', reason: 'Reason', source: 'Source', people: 'People',
     decisions: 'Decisions', scope: 'Scope', verification: 'Verification', unchanged: 'Not changed',
     risks: 'Risks', followups: 'Follow-ups', rollback: 'Rollback', evidence: 'Evidence', chosen: 'chosen', over: 'over', by: 'by',
@@ -49,7 +50,8 @@ const LABELS = {
   id: {
     flow: 'Urutan langkah', confirm: 'Mohon konfirmasi', current: 'Saat ini', recommend: 'Saran', answer: 'Jawaban Anda',
     before: 'Sebelum', after: 'Sesudah', now: 'Baru', where: 'Lokasi', steps: 'Cara pakai', changes: 'Perubahan',
-    types: { copy: 'Perubahan teks', ui: 'Perubahan tampilan', fix: 'Perbaikan bug', feature: 'Fitur baru' },
+    proposed: 'Usulan', planned: 'Cara kerjanya nanti', follows: 'Lanjutan dari', questions: 'Pertanyaan', answered: 'Sudah dijawab', asked: 'ditanyakan di',
+    types: { copy: 'Perubahan teks', ui: 'Perubahan tampilan', fix: 'Perbaikan bug', feature: 'Fitur baru', proposal: 'Usulan' },
     context: 'Konteks', background: 'Latar belakang', reason: 'Alasan', source: 'Sumber', people: 'Pihak terkait',
     decisions: 'Keputusan', scope: 'Cakupan', verification: 'Verifikasi', unchanged: 'Tidak berubah',
     risks: 'Risiko', followups: 'Tindak lanjut', rollback: 'Rollback', evidence: 'Bukti', chosen: 'dipilih', over: 'dibanding', by: 'oleh',
@@ -87,6 +89,44 @@ for (const lang of langs) {
   if (s.kind === 'table') for (const lang of langs) need(s.text?.[lang]?.rows?.length, `sections[${i}].text.${lang}.rows is empty`);
 });
 (entry.context?.evidence ?? []).forEach((e, i) => need(e.file && existsSync(join(entryDir, e.file)), `context.evidence[${i}]: ${e.file} does not exist`));
+
+// The question ledger: every question the `questions` sections of this entry and of the entries it follows
+// have asked, and every answer their contexts record. A question stays open until one of them holds its answer.
+function ledger(dir, data, seen = []) {
+  const name = basename(dir);
+  const c = data.context ?? {};
+  let prev = { asked: new Map(), answers: new Map() };
+  if (c.follows) {
+    const file = join(dir, '..', String(c.follows), 'changelog.json');
+    if (seen.includes(c.follows)) errors.push(`context.follows: ${c.follows} follows itself`);
+    else if (!existsSync(file)) errors.push(`context.follows: no entry ${c.follows} beside ${name}`);
+    else prev = ledger(dirname(file), JSON.parse(readFileSync(file, 'utf8')), [...seen, name]);
+  }
+  const first = (data.langs ?? [])[0];
+  const asked = new Map((data.sections ?? []).filter((s) => s.kind === 'questions')
+    .flatMap((s) => s.text?.[first]?.questions ?? []).filter((q) => q?.code).map((q) => [String(q.code), { question: q.question, entry: name }]));
+  const answers = new Map((c.answers ?? []).filter((a) => a?.code).map((a) => [String(a.code), { ...a, entry: name }]));
+  return { prev, own: { asked, answers }, asked: new Map([...prev.asked, ...asked]), answers: new Map([...prev.answers, ...answers]) };
+}
+const book = ledger(entryDir, entry);
+(entry.context?.answers ?? []).forEach((a, i) => {
+  need(a?.code && a.answer, `context.answers[${i}] needs code and answer`);
+  need(!a?.code || book.asked.has(String(a.code)), `context.answers[${i}]: no question ${a?.code} in this entry or the entries it follows`);
+});
+// Gate 1b: nothing asked earlier is lost. An open question is asked again or answered here, and a code that
+// already has its answer is never reused for a new question.
+for (const code of book.prev.asked.keys()) {
+  const closed = book.prev.answers.get(code);
+  if (closed) need(!book.own.asked.has(code), `${code} was answered in ${closed.entry}: give the new question a new code`);
+  else need(book.own.asked.has(code) || book.own.answers.has(code), `${code} is still open after ${entry.context.follows}: ask it again in a questions section, or record its answer in context.answers`);
+}
+const stillOpen = [...book.asked].filter(([code]) => !book.answers.has(code));
+const answered = [...book.asked].filter(([code]) => book.answers.has(code));
+const answerLine = (code, q) => {
+  const a = book.answers.get(code);
+  return `\`${code}\` ${q.question} **${a.answer}**${[a.by, a.date].some(Boolean) ? ` (${[a.by, a.date].filter(Boolean).join(', ')})` : ''}`;
+};
+const openLine = (code, q, L) => `\`${code}\` ${q.question} · ${L.asked} ${q.entry}`;
 if (errors.length) fail(errors);
 
 // Gate 2: every value the report prints from the entry is text, so nothing broken reaches the reader. A missing
@@ -152,6 +192,7 @@ function contextRows(L) {
   const add = (label, html) => { if (html) rows.push([label, html]); };
   add(L.background, c.background && md(c.background));
   add(L.reason, c.reason && md(c.reason));
+  add(L.follows, c.follows && md(`\`${c.follows}\``));
   add(L.source, c.source?.length && list(c.source.map((s) => [s.kind, s.ref, s.note].filter(Boolean).join(' · '))));
   add(L.people, c.people?.length && list(c.people.map((p) => `${p.role}: ${p.name}`)));
   add(L.decisions, c.decisions?.length && list(c.decisions.map((d) =>
@@ -162,6 +203,8 @@ function contextRows(L) {
   add(L.unchanged, c.unchanged?.length && list(c.unchanged));
   add(L.risks, c.risks?.length && list(c.risks));
   add(L.followups, c.followups?.length && list(c.followups));
+  add(`${L.questions}: ${L.open.toLowerCase()}`, stillOpen.length && list(stillOpen.map(([code, q]) => openLine(code, q, L))));
+  add(`${L.questions}: ${L.answered.toLowerCase()}`, answered.length && list(answered.map(([code, q]) => answerLine(code, q))));
   add(L.rollback, c.rollback && md(c.rollback));
   for (const x of c.extra ?? []) add(esc(x.label), md(x.text));
   return rows;
@@ -195,7 +238,7 @@ function contextHtml(L) {
   const scope = kv.length && !big && dl(kv);
   const wide = kv.length && big && `<div class="card wide"><h4>${ICON.shipped}${esc(L.shipped)}</h4><div class="scope-cols">${dl(kv.filter(([k]) => !k.startsWith(L.files)))}${dl(kv.filter(([k]) => k.startsWith(L.files)))}</div></div>`;
   const extra = (c.extra ?? []).map((x) => block(x.label, `<p>${md(x.text)}</p>`)).join('');
-  const open = [block(L.risks, ul(c.risks)), block(L.followups, ul(c.followups))].join('');
+  const open = [block(L.risks, ul(c.risks)), block(L.followups, ul(c.followups)), block(L.questions, ul(stillOpen.map(([code, q]) => openLine(code, q, L))))].join('');
   const evidence = c.evidence ?? [];
   return `<section class="sec ctx" id="context"><h2>${esc(L.context)}</h2>
 <div class="ctx-grid"><div class="ctx-main">
@@ -204,6 +247,7 @@ ${block(L.reason, c.reason && `<p>${md(c.reason)}</p>`)}
 
 ${block(L.verification, ul(c.verification, 'ticks'))}
 ${block(L.unchanged, ul(c.unchanged, 'ticks'))}
+${block(L.answered, ul(answered.map(([code, q]) => answerLine(code, q)), 'ticks'))}
 ${extra}
 </div><aside class="ctx-side">
 ${card(L.people, people, 'people')}${card(L.source, source, 'source')}${card(L.shipped, scope, 'shipped')}${card(L.rollback, c.rollback && `<p>${md(c.rollback)}</p>`, 'rollback')}
@@ -222,8 +266,10 @@ function html(lang, mode) {
   const eyebrow = [entry.project, entry.module].filter(Boolean).map(esc).join(' · ');
   const badge = `<span class="badge t-${entry.type}">${esc(L.types[entry.type])}</span>`;
   const number = (i) => String(i + 1).padStart(2, '0');
-  const role = (s) => [s.text[lang].role, s.tag ?? (s.kind === 'single' && !s.text[lang].role ? L.now : '')].filter(Boolean).map(esc).join(' · ');
-  const flow = entry.type === 'feature' && n > 1
+  // A proposal shows what is planned: nothing is new yet, and a pair is today beside the proposal.
+  const planned = entry.type === 'proposal';
+  const role = (s) => [s.text[lang].role, s.tag ?? (s.kind === 'single' && !s.text[lang].role && !planned ? L.now : '')].filter(Boolean).map(esc).join(' · ');
+  const flow = ['feature', 'proposal'].includes(entry.type) && n > 1
     ? `<nav><h3>${esc(L.flow)}</h3>${entry.sections.map((s, i) =>
       `<div><b>${number(i)}</b><span>${md(s.text[lang].title)}</span><strong>${role(s)}</strong></div>`).join('')}</nav>` : '';
   const sections = entry.sections.map((s, i) => {
@@ -234,12 +280,12 @@ function html(lang, mode) {
     const steps = [...(t.steps ?? [])];
     const legacyAsk = /^(?:Please confirm|Mohon konfirmasi) \([^)]+\):/i.test(steps.at(-1)) ? steps.pop() : '';
     const notes = `${t.bullets?.length ? `<ul class="changes">${t.bullets.map((b) => `<li>${md(b)}</li>`).join('')}</ul>` : ''}`
-      + (steps.length ? `<div class="instructions"><h3>${esc(L.steps)}</h3><ol class="steps">${steps.map((b) => `<li>${md(b)}</li>`).join('')}</ol></div>` : '')
+      + (steps.length ? `<div class="instructions"><h3>${esc(planned ? L.planned : L.steps)}</h3><ol class="steps">${steps.map((b) => `<li>${md(b)}</li>`).join('')}</ol></div>` : '')
       + (legacyAsk ? `<aside class="ask">${md(legacyAsk)}</aside>` : '')
       + (t.confirm ? `<aside class="ask"><b>${esc(L.confirm)}</b> · ${md(t.confirm)}</aside>` : '');
     const wrap = (body) => `<section class="sec sec-${s.kind}" id="s${i + 1}">${top}${body}${notes}</section>`;
     const fig = (src, tag, cls) => `<figure class="shot">${tag ? `<figcaption class="tag ${cls}">${esc(tag)}</figcaption>` : ''}<img src="${esc(src)}" alt=""></figure>`;
-    if (s.kind === 'pair') return wrap(`<div class="pair">${fig(s.before, L.before, 'b')}${fig(s.after, L.after, 'a')}</div>`);
+    if (s.kind === 'pair') return wrap(`<div class="pair">${fig(s.before, planned ? L.current : L.before, 'b')}${fig(s.after, planned ? L.proposed : L.after, 'a')}</div>`);
     if (s.kind === 'single') return wrap(fig(s.shot));
     if (s.kind === 'questions') return wrap(t.questions.map((q) => `<article>
       <b>${esc(q.code)}</b><div><strong>${md(q.question)}</strong>
@@ -305,7 +351,7 @@ function readme() {
     out.push(`### ${i + 1}. ${plain(t.title)}`, '');
     if (t.role) out.push(`**${plain(t.role)}**`, '');
     if (t.where) out.push(plain(t.where), '');
-    if (s.kind === 'pair') out.push(`| ${L.before} | ${L.after} |`, '|---|---|', `| ![](${s.before}) | ![](${s.after}) |`, '');
+    if (s.kind === 'pair') out.push(`| ${entry.type === 'proposal' ? L.current : L.before} | ${entry.type === 'proposal' ? L.proposed : L.after} |`, '|---|---|', `| ![](${s.before}) | ![](${s.after}) |`, '');
     if (s.kind === 'single') out.push(`![](${s.shot})`, '');
     if (s.kind === 'table') {
       const cols = t.columns ?? [L.where, L.before, L.after];
@@ -449,5 +495,6 @@ for (const lang of langs) {
 }
 await browser.close();
 for (const w of warnings) console.warn(`! ${w}`);
+if (stillOpen.length) console.log(`? still open: ${stillOpen.map(([code]) => code).join(', ')}`);
 if (errors.length) fail(errors);
 console.log(written.map((f) => `✓ ${f}`).join('\n'));

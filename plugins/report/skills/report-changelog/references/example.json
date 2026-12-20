@@ -74,6 +74,15 @@
     "followups": [
       "Rename the `vendors` relation in a later refactor"
     ],
+    "answers": [
+      {
+        "code": "Q1",
+        "answer": "Shipment Lines",
+        "by": "Rina, Finance lead",
+        "date": "2026-11-10",
+        "source": "reply in the same chat"
+      }
+    ],
     "rollback": "Revert the merge commit of #189; no data or schema changed.",
     "evidence": [
       {

@@ -187,6 +187,11 @@
  },
  {
   "skill": "report-changelog",
+  "kind": "fire",
+  "prompt": "We have not built the new order flow yet. Make something in Bahasa I can send the client's PIC to confirm the proposed flow, with our questions and recommendations."
+ },
+ {
+  "skill": "report-changelog",
   "kind": "miss",
   "neighbour": "report-deck",
   "prompt": "Turn the Q3 sales numbers in data.json into a PDF report for the board."

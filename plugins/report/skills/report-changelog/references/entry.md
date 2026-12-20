@@ -32,7 +32,7 @@ The changelog line links the entry and the PR:
 |---|---|
 | `slug`, `date` | the folder name's parts; `date` is `YYYY-MM-DD`, the day the change shipped |
 | `project`, `module` | the eyebrow; the product's own names, as the reader says them |
-| `type` | `copy`, `ui`, `fix` or `feature`; the cover badge |
+| `type` | `copy`, `ui`, `fix`, `feature` or `proposal`; the cover badge. A proposal is sent before the build: its pairs read Today and Proposed, and its steps read as how it would work |
 | `langs` | every language the reader needs, in order; the first one writes README.md unless `context.lang` says otherwise |
 | `context` | the backtrack record, in one language, written only into README.md; see below |
 | `head.<lang>` | `title` (a string, or `{old, new}` for a rename), `meta` (the screens it touches), `summary` (at most three `{label, text}` cards), `footer` (what did not change, in the reader's words) |
@@ -44,11 +44,11 @@ A section is one of four kinds. The screenshot paths sit on the section, shared 
 | `kind` | Fields | Use for |
 |---|---|---|
 | `pair` | `before`, `after` | a screen that existed before: copy, UI and fix changes |
-| `single` | `shot`, optional `tag` | a screen that is new: a feature, with `steps` for how to reach and use it |
+| `single` | `shot`, optional `tag` | a screen that is new: a feature, with `steps` for how to reach and use it. In a proposal, a diagram or mockup saved in the entry |
 | `table` | `text.<lang>.rows` as `[where, before, after]`, optional `columns` | wording in guides, messages and emails that no screenshot shows |
 | `questions` | `text.<lang>.questions` | decisions the reader needs to make |
 
-For a multi-section feature the cover lists every section in order with its title and role. Keep titles short. Set `text.<lang>.role` to whoever acts on that screen. A shared `tag` still appears beside the number, so use it for a stage or a shared label and give each role only once.
+For a multi-section feature or proposal the cover lists every section in order with its title and role. Keep titles short. Set `text.<lang>.role` to whoever acts on that screen. A shared `tag` still appears beside the number, so use it for a stage or a shared label and give each role only once.
 
 For a decision on a screen, put the prompt in `text.<lang>.confirm` and keep `steps` for actions. When collecting answers together, start each prompt with the matching code and end the report with a `questions` section. Each item needs `code`, `question` and `current` (what happens today). Add `recommendation` only for a proposed answer and `options` as a list of tick labels when the choices are known. Each item leaves space for a written answer. Keep codes identical across languages. Use `where` for reply instructions.
 
@@ -65,6 +65,8 @@ The repository's record, for whoever traces this change later; the stakeholder's
 | `lang` | the language the context is written in |
 | `background` | how things were before and why that mattered |
 | `reason` | why this change, and why now |
+| `follows` | the folder name of the entry this one continues, beside it in `docs/changelog/`: a proposal's follow-up names the proposal, the feature names the last proposal |
+| `answers[]` | `{code, answer, by, date, source}`: an answer received to a question this entry or an entry it follows asked; see Questions across entries |
 | `source[]` | `{kind, ref, note}`: where the request came from (a chat, a ticket, an incident) and the session or thread the work was done in |
 | `people[]` | `{role, name}`: the PIC, the requester, the approver, who implemented it |
 | `decisions[]` | `{question, chosen, options, by, why}`: each fork, what was picked over what, by whom |
@@ -75,6 +77,16 @@ The repository's record, for whoever traces this change later; the stakeholder's
 | `rollback` | how to undo it |
 | `evidence[]` | `{file, what, from, date, thread}`: one per image in `evidence/`; `what` says what it shows ("PIC asks to rename the field", "500 on order status update"), `from` who sent it, `thread` the session it was attached in |
 | `extra[]` | `{label, text}` for anything else the user gave (a deadline, a client, a related incident) |
+
+## Questions across entries
+
+A question is asked in a `questions` section under a `code` and stays **open** until an entry records its answer in `context.answers`. `context.follows` chains the entries, so a question asked in a proposal is still tracked in its follow-up and in the feature's report. `render.mjs` reads the chain and refuses an entry that loses one:
+
+- a question still open in the followed entry is asked again here under the same code, or has its answer here;
+- a code that already has its answer names that question for good, so a new question gets a new code (`Q1` to `Q8` in the proposal, `L1` onward in the follow-up);
+- an answer names a code that was asked.
+
+A question nobody will answer is closed the same way: its `answer` says it was dropped and why, and `by` says who decided. `README.md` lists the open questions with the entry that last asked them and the answered ones with who answered and when, and the render prints the open codes as `? still open`.
 
 ## Evidence
 

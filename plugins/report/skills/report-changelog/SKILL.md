@@ -1,6 +1,6 @@
 ---
 name: report-changelog
-description: Build a before/after report of a change to an app (copy, UI, bug fix or new feature) and file it in the project as a changelog entry. Use when a change or release needs explaining to a stakeholder, when the user asks for a before/after or a changelog, or when tracing why something changed. A report from computed data is report-web (scrolling) or report-deck (paged).
+description: Build a before/after report of a change to an app (copy, UI, bug fix or new feature), or a proposal that asks a stakeholder to confirm a change before it is built, and file it in the project as a changelog entry. Use when a change or release needs explaining to a stakeholder, when a planned change needs their confirmation or answers first, when the user asks for a before/after or a changelog, or when tracing why something changed. A report from computed data is report-web (scrolling) or report-deck (paged).
 ---
 
 # Report changelog
@@ -25,9 +25,11 @@ Done when each is a line in the agent doc. Ask the user for the languages the fi
 
 ### 1. Open the entry
 
-Classify the change as the entry's `type`: `copy`, `ui`, `fix` or `feature`. It shows as a coloured badge on the cover, and it decides the sections: a feature has no "before" and shows where to find it and how to use it; a fix's "before" shows the wrong behaviour. Create the folder, copy `references/example.json` in as `changelog.json`, and fill `context` from what the conversation, ticket and user have said so far: background, reason, source (the request and this session or thread), people. Save the **evidence**: copy every image the user attached that shows the request, the bug or a decision (a chat screenshot, an error page, what the PIC saw) into `evidence/` under a name that says what it is, and describe each in `context.evidence`; `references/entry.md` says where attachments live and when to keep them out of git. List every screen the change touches: search for each string or component you will change and follow it to every page that renders it.
+Classify the change as the entry's `type`: `copy`, `ui`, `fix`, `feature` or `proposal`. It shows as a badge on the cover, and it decides the sections: a feature has no "before" and shows where to find it and how to use it; a fix's "before" shows the wrong behaviour; a proposal comes before the build and shows today beside what is planned, as diagrams or mockups saved in the entry, then asks its questions in a `questions` section. A proposal skips steps 2 and 3 unless it shows today's screens.
 
-Done when the screen list covers every file that renders a changed string, every attached image that shows the request, bug or decision is in `evidence/`, and every context field holds something the user or a source said; fields nobody supplied are left out.
+An entry that continues an earlier one (a proposal's follow-up, the feature a proposal led to) names it in `context.follows` and records each answer received since in `context.answers`. The questions then carry from entry to entry; `references/entry.md` has the rules. Create the folder, copy `references/example.json` in as `changelog.json`, and fill `context` from what the conversation, ticket and user have said so far: background, reason, source (the request and this session or thread), people. Save the **evidence**: copy every image the user attached that shows the request, the bug or a decision (a chat screenshot, an error page, what the PIC saw) into `evidence/` under a name that says what it is, and describe each in `context.evidence`; `references/entry.md` says where attachments live and when to keep them out of git. List every screen the change touches: search for each string or component you will change and follow it to every page that renders it.
+
+Done when the screen list covers every file that renders a changed string, every attached image that shows the request, bug or decision is in `evidence/`, every context field holds something the user or a source said, with fields nobody supplied left out, and every question the followed entry left open is asked again here or has its answer in `context.answers`.
 
 ### 2. Capture the before
 
@@ -69,14 +71,16 @@ Done when the render exits 0 and you have seen every album image.
 
 ### 6. File it
 
-Open the PR first, then fill `context.scope` (PR, branch, commits, files), `verification`, `decisions` with who chose what over what, `unchanged`, `risks` and `rollback`, and re-render. Add the changelog line from `references/entry.md` and `docs/changelog/*/out/` to `.gitignore`. Commit the entry as its own docs commit on the change's branch, and link the entry folder from the PR body.
+Open the PR first, then fill `context.scope` (PR, branch, commits, files), `verification`, `decisions` with who chose what over what, `unchanged`, `risks` and `rollback`, and re-render. Add the changelog line from `references/entry.md` and `docs/changelog/*/out/` to `.gitignore`. Commit the entry as its own docs commit on the change's branch, and link the entry folder from the PR body. A proposal has no pull request yet: commit its entry on the branch the planning happens on and leave `scope` out.
 
-Done when the entry and the changelog line are committed on the branch and the PR body links the entry.
+Done when the entry and the changelog line are committed on the branch and the PR body, when there is a pull request, links the entry.
 
 ### 7. Hand over
 
-Give the user the paths: the album folder per language and the PDF. Tell them to send the album images as photos, in order, and the PDF as a document.
+Give the user the paths: the album folder per language and the PDF. Tell them to send the album images as photos, in order, and the PDF as a document. Name the questions still open, which the render prints as `? still open`.
+
+When an answer comes back, record it in `context.answers` with who gave it and when, and re-render: the record then lists it as answered.
 
 If the stakeholder later asks why, who decided, or for evidence, answer from the entry's `README.md` and `evidence/`, or re-render with `--context` if the user wants it as a file.
 
-Done when the user has the paths for every language and output.
+Done when the user has the paths for every language and output, and the codes of the questions still open.
