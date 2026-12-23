@@ -1,0 +1,98 @@
+{
+  "minRemainingPercent": 10,
+  "roles": {
+    "orchestrator": {
+      "use": "the thread the operator talks to, long multi-phase work",
+      "prefer": [
+        ["claudeAgent", "claude-opus-*", "high"],
+        ["antigravity", "gemini-[0-9]*-neon", "high"],
+        ["codex", "gpt-*-astra", "high"]
+      ]
+    },
+    "implementation": {
+      "use": "writing a feature, a fix or a refactor",
+      "prefer": [
+        ["claudeAgent", "claude-opus-*", "xhigh"],
+        ["codex", "gpt-*-sol", "medium"],
+        ["antigravity", "gemini-[0-9]*-neon", "high"]
+      ]
+    },
+    "judgment and prose": {
+      "use": "a design decision, a plan, docs or copy",
+      "prefer": [
+        ["claudeAgent", "claude-opus-*", "xhigh"],
+        ["codex", "gpt-*-astra", "high"],
+        ["antigravity", "gemini-[0-9]*-neon", "high"]
+      ]
+    },
+    "workers": {
+      "use": "parallel workers and verification",
+      "prefer": [
+        ["claudeAgent", "claude-opus-*", "high"],
+        ["codex", "gpt-*-sol", "medium"],
+        ["antigravity", "gemini-[0-9]*-neon", "medium"]
+      ]
+    },
+    "mechanical edits": {
+      "use": "lookups, renames, read-only reports",
+      "prefer": [
+        ["claudeAgent", "claude-sonnet-*", "medium"],
+        ["codex", "gpt-*-luna", "low"],
+        ["antigravity", "gemini-helium", "medium"]
+      ]
+    },
+    "research": {
+      "use": "reading docs, code or the web and reporting what they say",
+      "prefer": [
+        ["claudeAgent", "claude-sonnet-*", "high"],
+        ["antigravity", "gemini-helium", "high"],
+        ["codex", "gpt-*-astra", "high"]
+      ]
+    },
+    "review seat 1": {
+      "use": "first reviewer on a panel",
+      "prefer": [
+        ["claudeAgent", "claude-opus-*", "high"]
+      ]
+    },
+    "review seat 2": {
+      "use": "second reviewer, from another vendor than seat 1",
+      "prefer": [
+        ["codex", "gpt-*-astra", "high"],
+        ["antigravity", "gemini-[0-9]*-carbon", "high"]
+      ]
+    },
+    "review seat 3": {
+      "use": "third reviewer, from another vendor than seat 1",
+      "prefer": [
+        ["antigravity", "gemini-[0-9]*-neon", "xhigh"],
+        ["codex", "gpt-*-sol", "high"]
+      ]
+    }
+  },
+  "pstack": {
+    "feature, refactoring": ["implementation"],
+    "bug-fix": ["implementation"],
+    "perf-issue": ["implementation"],
+    "hillclimb": ["implementation"],
+    "judgment and prose": ["judgment and prose"],
+    "arena runners": ["review seat 1", "review seat 2", "review seat 3"],
+    "arena cross-judge pool": ["review seat 2", "review seat 3"],
+    "swarm workers": ["workers"],
+    "interrogate reviewers": ["review seat 1", "review seat 2", "review seat 3"]
+  },
+  "context": [
+    {
+      "driver": "claudeAgent",
+      "note": "Claude models here have a 1M token window, and T3 compacts idle threads before the cache expires (2026-12-23)."
+    },
+    {
+      "driver": "codex",
+      "note": "Codex has a 272k or 500k token window and compacts by itself at 90%, keeping a summary within 64k (2026-12-23). Give it a bounded ticket with a complete brief."
+    },
+    {
+      "driver": "antigravity",
+      "note": "Gemini reports 1,048,576 tokens live while its docs say 512K, and its compaction threshold is undocumented (2026-12-23)."
+    }
+  ]
+}
