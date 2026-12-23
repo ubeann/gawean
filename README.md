@@ -69,6 +69,9 @@ tests/trigger/            prompts that should and should not load each skill, an
 mise.toml                 the tools CI pins (uv, ruff, shellcheck, node) and the tasks it runs
 scripts/sync_profiles.py  syncs skills and profile/ into every Claude profile
 scripts/link.sh           the skills step only
+scripts/model_tiers.py    resolves profile/model-tiers.json against this machine's accounts, models and quota
+scripts/thread_digest.py  one week of agent sessions as a compact digest, for the weekly review
+scripts/t3_board.py       a local page of waiting threads, open pull requests and quota across projects
 projects.txt              project name -> checkout path for project-scoped skills
 profile/settings.json     keys merged into each profile's settings.json: plugins, marketplaces, hooks, permissions
 profile/mcp.json          user-scope MCP servers; write secrets as ${VAR}, read from the env at sync time
@@ -76,6 +79,8 @@ profile/skill-sources.txt skills kept outside this repo (npx skills, but, yab, a
 profile/home/             files symlinked into each profile at the same path (rules/, CLAUDE.md, agents/)
 profile/t3-aliases.json   every T3 Code alias (provider instance): name, color, profile dir, settings
 profile/t3-mcp.json       MCP servers in T3 Code's gateway, which serves them to every agent T3 Code runs
+profile/t3-workflows/     T3 Code workflows, copied into its workflows folder
+profile/model-tiers.json  which model does which role, as ordered preferences per role
 assets/                   banner, brand icon, favicon, a tile per skill in skills/, a card per skill in cards/
 art/cast/                 how the cast is made: art bible, hero, face kit, costumes, build.py
 AGENTS.md                 pointers for any coding agent working here
@@ -101,7 +106,9 @@ mise run check                    # what CI runs: the checker, ruff, shellcheck 
 python3 scripts/sync_profiles.py  # sync every profile: plugins, mcp, settings, skills, files
 python3 scripts/sync_profiles.py --dry-run --only settings   # preview one step
 python3 scripts/sync_profiles.py --drift    # what a profile has that the repo does not
-python3 scripts/sync_profiles.py --only t3  # write this machine's T3 Code aliases and gateway MCP servers
+python3 scripts/sync_profiles.py --only t3  # write this machine's T3 Code aliases, gateway MCP servers and workflows
+python3 scripts/model_tiers.py show         # which account and model each role gets right now, with quota left
+python3 scripts/t3_board.py --open          # the project board, on 127.0.0.1:4317
 sh scripts/link.sh                # skills only
 ```
 
@@ -120,6 +127,8 @@ Every change goes through `profile/` (or a skill folder) in a PR. Once it merges
 | Add or remove a skill another tool installs | a line in `profile/skill-sources.txt`, or `!name` to skip one | links it / removes the link; the installer's copy itself is never deleted |
 | Change any other setting (hooks, permissions, `env`) | `profile/settings.json` | merges it; a key or list entry deleted here is deleted there |
 | Add or remove a rule, `CLAUDE.md`, agent | a file under `profile/home/` | links it / removes the link |
+| Change which model does a role | `profile/model-tiers.json` | rewrites `rules/model-tiers.md` and `rules/pstack-models.md` |
+| Add, change or remove a T3 Code workflow | a `.ts` file under `profile/t3-workflows/` | copies it into `~/.t3/workflows` / removes the copy |
 
 - Profiles are `~/.claude` plus every `~/.claude-*` dir; set `CLAUDE_PROFILES=dir:dir` to choose others.
 - Only what the sync added is ever removed: it records that in `<profile>/.skills-sync.json`. Anything a profile has on its own (its `theme`, a plugin tried with `/plugin`) stays. `--drift` lists those, so you can promote one into `profile/` or remove it.
@@ -153,5 +162,39 @@ T3 Code's gateway serves its MCP servers to every agent it runs, Claude or not, 
 - A server in both files shows its tools twice to Claude agents in T3 Code.
 - Never write a secret here. Add a server that needs one through T3 Code, which stores the secret outside `settings.json`, and leave that server out of the repo.
 - A server dropped from the file is removed, unless it was changed in T3 Code since the last sync. `--drift` lists gateway servers the repo does not have.
+
+### Model tiers
+
+No repository names a model. `profile/model-tiers.json` lists, for each role (orchestrator, implementation, review seats and so on), the model families to try in order. `scripts/model_tiers.py` resolves that against three things on this machine: the accounts turned on in T3 Code, the models each can run, and the quota each has left.
+
+```sh
+python3 scripts/model_tiers.py show            # the live table; skips an account under 10% of its weekly quota
+python3 scripts/model_tiers.py render tiers    # the rule every Claude session loads
+python3 scripts/model_tiers.py render pstack   # the same choices in the form pstack reads
+```
+
+- The `tiers` step of the sync writes both rules into each profile's `rules/` folder. They are generated per machine, so they are real files and not links, and they are not in this repository.
+- A preference is a model family such as `claude-opus-*`. The newest version an account can run is taken, so a new release in a family you already use needs no edit. A new family, or a provider you start paying for, is one line in the policy.
+- A role that nothing you subscribe to can fill is reported as unfilled. It is never given to a model the policy does not list. A workflow agent whose role is unfilled does not start: its run pauses until quota is back.
+- The models each account can run come from `~/.config/skills/model-catalog.json`, a copy of the short list T3 Code offers for each account. Only an agent inside T3 Code can read the live list, so the `model-catalog` workflow reads it weekly and asks before it changes anything. Its first run on a new machine creates the file.
+- Fable is in no role. It runs when you name it.
+
+### T3 Code workflows
+
+`profile/t3-workflows/` holds workflows for T3 Code's Workflows page (Settings, Labs, Workflows). The `t3` step copies them into `~/.t3/workflows`, where T3 Code reloads them. A workflow edited in that folder by hand is left alone, and `--drift` lists workflows only that folder has.
+
+| Workflow | Runs | What it asks you |
+|---|---|---|
+| `skill-retro` | Monday 09:00 | Up to five proposals from the week's sessions, each to accept, reject or leave for later |
+| `model-catalog` | Monday 09:30 | Whether to update the model rules, when a subscription gained or lost a model |
+
+- `skill-retro` reads a digest that `scripts/thread_digest.py` writes to `~/.config/skills/retro/`, outside every repository because it holds client work. An accepted proposal is applied by an agent that opens a draft pull request. A rejected one is kept in the workflow store and returns only when twice as many sessions show it. One left for later, or unanswered after six days, is offered again the next week.
+- Every question lands in the Workflows page's "Needs you" list. Nothing is edited before you answer.
+- A step runs inside the T3 Code server. A step that starts a child process uses the async call, since a blocking one stops the server from answering.
+- `t3 workflow start skill-retro --key <name> --input '{"scheduledAt":"<ISO time>"}'` runs one by hand. The upstream `t3-workflows` skill, installed with `npx skills add pingdotgg/t3code --skill t3-workflows -g`, is the reference for writing one.
+
+### Project board
+
+`python3 scripts/t3_board.py --open` serves one page on `127.0.0.1:4317`: the threads waiting on you across every project, what is running, open pull requests, and the quota left per account. Open it in a T3 Code Browser tab to keep it beside a thread.
 
 On a new machine: clone this repo to `~/gawean`, copy `profile/t3-machine.example.json` to `~/.config/skills/machine.json` and edit it, run `python3 scripts/sync_profiles.py`, then sign in each profile.

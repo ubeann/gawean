@@ -7,7 +7,8 @@ machine's T3 Code aliases, then does these steps in every profile:
 
   t3        add the aliases ~/.config/skills/machine.json picks from profile/t3-aliases.json
             to T3 Code, and create their profile dirs; write the MCP servers in
-            profile/t3-mcp.json into T3 Code's gateway (once per machine, not per profile)
+            profile/t3-mcp.json into T3 Code's gateway; copy the workflows in
+            profile/t3-workflows/ into T3 Code's workflows folder (once per machine, not per profile)
   plugins  add the marketplaces in profile/settings.json, install its enabled plugins,
             uninstall plugins and remove marketplaces the repo dropped
   mcp       add the servers in profile/mcp.json at user scope (`${VAR}` reads the env)
@@ -17,6 +18,8 @@ machine's T3 Code aliases, then does these steps in every profile:
             projects.txt names. A plugin of this repo that profile/settings.json enables
             (studio@gawean) is installed by the plugins step, so its skills are not linked
   files     symlink everything under profile/home/ into the same path in <profile>
+  tiers     write the model rules scripts/model_tiers.py renders from profile/model-tiers.json
+            and this machine's accounts into <profile>/rules
 
 What a run adds is recorded in <profile>/.skills-sync.json, so removing an entry
 from the repo removes it from every profile on the next run. Anything a profile
@@ -32,22 +35,29 @@ survive the worktree being deleted.
 import argparse
 import filecmp
 import glob
+import hashlib
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HOME = Path.home()
 DEFAULT_PROFILE = HOME / ".claude"
 STATE_FILE = ".skills-sync.json"
-STEPS = ["t3", "plugins", "mcp", "settings", "skills", "files"]
+STEPS = ["t3", "plugins", "mcp", "settings", "skills", "files", "tiers"]
 BIN_LINK = HOME / ".local/bin/sync-claude-profiles"
 # T3 Code's settings, and this machine's pick of aliases. The env vars exist for tests.
 T3_SETTINGS = Path(os.environ.get("T3_SETTINGS") or HOME / ".t3/userdata/settings.json")
 MACHINE_FILE = Path(os.environ.get("SKILLS_MACHINE_FILE") or HOME / ".config/skills/machine.json")
+# T3 Code reads the same variable for its workflows folder.
+T3_WORKFLOWS = Path(os.environ.get("T3CODE_WORKFLOWS") or T3_SETTINGS.parent.parent / "workflows")
+TIER_RULES = {"model-tiers.md": "tiers", "pstack-models.md": "pstack"}
+# model_tiers.py exits with this when the machine has no T3 Code or no model catalog yet.
+TIERS_NOT_SET_UP = 3
 
 args = None
 warnings = 0
@@ -447,6 +457,90 @@ def sync_files(profile, repo, state):
     state["files"] = [rel for rel in wanted if link(profile, repo, home / rel, profile / rel, rel)]
 
 
+def text_hash(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def write_owned(profile, dst, text, owned, key, label):
+    current = dst.read_text() if dst.is_file() else None
+    if current is not None and current != text and text_hash(current) != owned.get(key):
+        warn(profile, f"{dst} was not written by this script, or was edited since; left alone. "
+                      f"Remove it to get {label}")
+        return False
+    if current != text:
+        if not args.dry_run:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            fd, tmp = tempfile.mkstemp(dir=dst.parent, prefix=f".{dst.name}.")
+            with os.fdopen(fd, "w") as out:
+                out.write(text)
+            os.replace(tmp, dst)
+        tell(profile, f"{'would write' if args.dry_run else 'wrote'} {label}")
+    if not args.dry_run:
+        owned[key] = text_hash(text)
+    return True
+
+
+def remove_owned(profile, dst, owned, key, label):
+    if dst.is_file() and text_hash(dst.read_text()) == owned.get(key):
+        if not args.dry_run:
+            dst.unlink()
+        tell(profile, f"{'would remove' if args.dry_run else 'removed'} {label}")
+    if not args.dry_run:
+        owned.pop(key, None)
+
+
+def tell(profile, msg):
+    if profile:
+        say(profile, msg)
+    else:
+        note(msg)
+
+
+_tier_rules = {}
+
+
+def tier_rules(repo):
+    if repo not in _tier_rules:
+        _tier_rules[repo] = render_tier_rules(repo)
+    return _tier_rules[repo]
+
+
+def has_tier_policy(repo):
+    return (repo / "scripts/model_tiers.py").is_file() and (repo / "profile/model-tiers.json").is_file()
+
+
+def render_tier_rules(repo):
+    script = repo / "scripts/model_tiers.py"
+    rules = {}
+    for name, kind in TIER_RULES.items():
+        try:
+            res = subprocess.run([sys.executable, str(script), "render", kind], capture_output=True, text=True, timeout=30)
+        except subprocess.TimeoutExpired:
+            warn(None, f"model_tiers.py render {kind} timed out; model rules left alone")
+            return None
+        if res.returncode == TIERS_NOT_SET_UP:
+            note(f"model rules left alone: {res.stderr.strip().splitlines()[-1] if res.stderr.strip() else 'no model catalog'}")
+            return None
+        if res.returncode:
+            warn(None, f"model_tiers.py render {kind} failed: {res.stderr.strip()[-200:]}")
+            return None
+        rules[name] = res.stdout
+    return rules
+
+
+def sync_tiers(profile, repo, state):
+    owned = state.setdefault("generated", {})
+    if not has_tier_policy(repo):
+        for name in TIER_RULES:
+            remove_owned(profile, profile / f"rules/{name}", owned, f"rules/{name}", f"rules/{name}")
+        return
+    rules = tier_rules(repo) if T3_SETTINGS.is_file() else None
+    if rules is None:
+        return
+    for name, text in rules.items():
+        write_owned(profile, profile / f"rules/{name}", text, owned, f"rules/{name}", f"rules/{name}")
+
+
 # ---- t3 aliases ------------------------------------------------------------
 # An alias is a T3 Code provider instance: one Claude profile dir, one account.
 # profile/t3-aliases.json lists them all; the machine file says which this machine
@@ -487,6 +581,7 @@ def sync_t3(repo):
     before = json.dumps(settings, sort_keys=True)
     created = sync_t3_aliases(repo, settings, state)
     sync_t3_mcp(repo, settings, state)
+    sync_t3_workflows(repo, state)
     if json.dumps(settings, sort_keys=True) != before:
         if not args.dry_run:
             write_json(T3_SETTINGS, settings)  # T3 Code reloads it live
@@ -560,6 +655,19 @@ def sync_t3_mcp(repo, settings, state):
     state["mcpServers"] = wanted
 
 
+# A workflow is copied, not linked: T3 Code reloads a file when the file in its
+# folder changes, and a pull that moves a link's target does not change the link.
+
+def sync_t3_workflows(repo, state):
+    src = repo / "profile/t3-workflows"
+    wanted = {p.name: p.read_text() for p in sorted(src.glob("*.ts"))} if src.is_dir() else {}
+    owned = state.setdefault("workflows", {})
+    for name, text in wanted.items():
+        write_owned(None, T3_WORKFLOWS / name, text, owned, name, f"workflow {name}")
+    for name in [n for n in owned if n not in wanted]:
+        remove_owned(None, T3_WORKFLOWS / name, owned, name, f"workflow {name}")
+
+
 def report_t3_drift(repo):
     if not T3_SETTINGS.is_file():
         return
@@ -572,6 +680,10 @@ def report_t3_drift(repo):
     for name in settings.get("mcpServers", {}):
         if name not in servers:
             print(f"t3: only here: MCP server {name}")
+    if T3_WORKFLOWS.is_dir():
+        for path in sorted(T3_WORKFLOWS.glob("*.ts")):
+            if not (repo / "profile/t3-workflows" / path.name).is_file():
+                print(f"t3: only here: workflow {path.name}")
 
 
 # ---- main ------------------------------------------------------------------
