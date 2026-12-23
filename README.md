@@ -71,6 +71,7 @@ scripts/sync_profiles.py  syncs skills and profile/ into every Claude profile
 scripts/link.sh           the skills step only
 scripts/model_tiers.py    resolves profile/model-tiers.json against this machine's accounts, models and quota
 scripts/thread_digest.py  one week of agent sessions as a compact digest, for the weekly review
+scripts/t3_board.py       a local page of waiting threads, open pull requests and quota across projects
 projects.txt              project name -> checkout path for project-scoped skills
 profile/settings.json     keys merged into each profile's settings.json: plugins, marketplaces, hooks, permissions
 profile/mcp.json          user-scope MCP servers; write secrets as ${VAR}, read from the env at sync time
@@ -107,6 +108,7 @@ python3 scripts/sync_profiles.py --dry-run --only settings   # preview one step
 python3 scripts/sync_profiles.py --drift    # what a profile has that the repo does not
 python3 scripts/sync_profiles.py --only t3  # write this machine's T3 Code aliases, gateway MCP servers and workflows
 python3 scripts/model_tiers.py show         # which account and model each role gets right now, with quota left
+python3 scripts/t3_board.py --open          # the project board, on 127.0.0.1:4317
 sh scripts/link.sh                # skills only
 ```
 
@@ -190,5 +192,9 @@ python3 scripts/model_tiers.py render pstack   # the same choices in the form ps
 - Every question lands in the Workflows page's "Needs you" list. Nothing is edited before you answer.
 - A step runs inside the T3 Code server. A step that starts a child process uses the async call, since a blocking one stops the server from answering.
 - `t3 workflow start skill-retro --key <name> --input '{"scheduledAt":"<ISO time>"}'` runs one by hand. The upstream `t3-workflows` skill, installed with `npx skills add pingdotgg/t3code --skill t3-workflows -g`, is the reference for writing one.
+
+### Project board
+
+`python3 scripts/t3_board.py --open` serves one page on `127.0.0.1:4317`: the threads waiting on you across every project, what is running, open pull requests, and the quota left per account. Open it in a T3 Code Browser tab to keep it beside a thread.
 
 On a new machine: clone this repo to `~/gawean`, copy `profile/t3-machine.example.json` to `~/.config/skills/machine.json` and edit it, run `python3 scripts/sync_profiles.py`, then sign in each profile.
