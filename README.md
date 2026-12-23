@@ -70,6 +70,7 @@ mise.toml                 the tools CI pins (uv, ruff, shellcheck, node) and the
 scripts/sync_profiles.py  syncs skills and profile/ into every Claude profile
 scripts/link.sh           the skills step only
 scripts/model_tiers.py    resolves profile/model-tiers.json against this machine's accounts, models and quota
+scripts/thread_digest.py  one week of agent sessions as a compact digest, for the weekly review
 projects.txt              project name -> checkout path for project-scoped skills
 profile/settings.json     keys merged into each profile's settings.json: plugins, marketplaces, hooks, permissions
 profile/mcp.json          user-scope MCP servers; write secrets as ${VAR}, read from the env at sync time
@@ -182,9 +183,12 @@ python3 scripts/model_tiers.py render pstack   # the same choices in the form ps
 
 | Workflow | Runs | What it asks you |
 |---|---|---|
+| `skill-retro` | Monday 09:00 | Up to five proposals from the week's sessions, each to accept, reject or leave for later |
 | `model-catalog` | Monday 09:30 | Whether to update the model rules, when a subscription gained or lost a model |
 
+- `skill-retro` reads a digest that `scripts/thread_digest.py` writes to `~/.config/skills/retro/`, outside every repository because it holds client work. An accepted proposal is applied by an agent that opens a draft pull request. A rejected one is kept in the workflow store and returns only when twice as many sessions show it. One left for later, or unanswered after six days, is offered again the next week.
 - Every question lands in the Workflows page's "Needs you" list. Nothing is edited before you answer.
 - A step runs inside the T3 Code server. A step that starts a child process uses the async call, since a blocking one stops the server from answering.
+- `t3 workflow start skill-retro --key <name> --input '{"scheduledAt":"<ISO time>"}'` runs one by hand. The upstream `t3-workflows` skill, installed with `npx skills add pingdotgg/t3code --skill t3-workflows -g`, is the reference for writing one.
 
 On a new machine: clone this repo to `~/gawean`, copy `profile/t3-machine.example.json` to `~/.config/skills/machine.json` and edit it, run `python3 scripts/sync_profiles.py`, then sign in each profile.
